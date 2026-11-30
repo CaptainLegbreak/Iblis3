@@ -11,6 +11,49 @@ MEMORY = re.compile(r"\[(\w+)(?:, #(-?(?:0x[0-9a-f]+|\d+)))?\]")
 def generate_buttons(image, nss, objdump):
     listing = subprocess.check_output([objdump, "-d", "--start-address=0xa0810",
                                        "--stop-address=0xa2a0c", str(nss)], text=True)
+    return buttons_from_listing(listing, image.read_vaddr, TABLES)
+
+
+def generate_buttons_version(root, version):
+    """button_maps.inc for a version without its .nss: the whole of InputGfxInit in
+    data/<version>/main.elf, decoded by tools/a64.py with the names functions.csv gives
+    the calls. The three maps are found from the rows themselves (3 x 32 rows of 56
+    bytes, in FULL / LEFT / RIGHT order) and checked against the named LEFT map."""
+    import csv
+    import a64
+    from validation.elf import Elf
+
+    base = 0x7100000000
+    image = Elf(root / "data" / version / "main.elf")
+    symbols, start, size = {}, None, None
+    with (root / "data" / version / "functions.csv").open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            address = int(row["Address"], 16) - base
+            symbols[address] = row["Name"]
+            if row["Name"] == "_Z12InputGfxInitv":
+                start, size = address, int(row["Size"])
+    listing = a64.objdump_text(image.read_vaddr, start, start + size, symbols, raw=True)
+    rows = _rows(listing, image.read_vaddr)
+    # The code assigns MAP_GAME of FULL, LEFT, RIGHT (16 rows each), then MAP_UI of each.
+    # 2.7.7's linker does not keep the three maps adjacent (RIGHT sits apart, and
+    # data_symbols.csv's NPAD_JOY_LEFT_MAP address is not where the code writes), so each
+    # map's base is the first row the code writes into it.
+    order = list(rows)
+    if len(order) != 96:
+        raise ValueError(f"{version} InputGfxInit assigns {len(order)} controller map rows, expected 96")
+    tables = tuple((order[16 * i], name) for i, (_, name) in enumerate(TABLES))
+    for i, (start_row, name) in enumerate(tables):
+        expected = [start_row + 56 * k for k in range(32)]
+        if order[16 * i:16 * i + 16] + order[48 + 16 * i:64 + 16 * i] != expected:
+            raise ValueError(f"{version} {name}: rows are not 32 consecutive 56-byte entries")
+    return _render(rows, tables)
+
+
+def buttons_from_listing(listing, read_vaddr, tables):
+    return _render(_rows(listing, read_vaddr), tables)
+
+
+def _rows(listing, read_vaddr):
     # Model SP as zero. Only the temporary aggregate and static map stores are read.
     registers = {"sp": 0, "zr": 0}
     memory = {}
@@ -27,7 +70,7 @@ def generate_buttons(image, nss, objdump):
         registers[key(reg)] = value & ((1 << (32 if reg.startswith("w") else 64)) - 1)
 
     def string(address):
-        data = image.read_vaddr(address, 128)
+        data = read_vaddr(address, 128)
         return json.dumps(data[:data.index(0)].decode("ascii"))
 
     for line in listing.splitlines():
@@ -58,7 +101,7 @@ def generate_buttons(image, nss, objdump):
                     # Callee-saved entry registers may be unknown in the prologue.
                     memory[address] = registers.get(key(reg), 0)
                 address += 4 if reg.startswith("w") else 8
-        elif op == "bl" and "C2EPKc" in operands:
+        elif op == "bl" and ("C2EPKc" in operands or "C1EPKc" in operands):
             pending = (memory[8], memory[16], memory[24], memory[32], read("x1"))
         elif op == "bl" and "aSERKS" in operands:
             dest_addr = read("x0") - 32
@@ -69,19 +112,25 @@ def generate_buttons(image, nss, objdump):
                 raise ValueError("controller map stores disagree with constructor arguments")
             rows[dest_addr] = f'{{ {{ {mask:#x} }}, {{ {test:#x} }}, {index}, {string(label)}, {string(icon)} }}'
             pending = None
-        elif op in ("sub", "ret") or (op == "bl" and "D2Ev" in operands):
+        elif op in ("sub", "ret") or (op == "bl" and ("D2Ev" in operands or "D1Ev" in operands)):
             continue
         else:
             raise ValueError(f"unsupported instruction in InputGfxInit: {op} {operands}")
+    if pending:
+        raise ValueError("unexpected extra controller map rows")
+    return rows
 
+
+def _render(rows, tables):
+    rows = dict(rows)
     lines = []
     for mode_index, mode in enumerate(("MAP_GAME", "MAP_UI")):
-        for table_index, (base, table) in enumerate(TABLES):
+        for table_index, (base, table) in enumerate(tables):
             if lines:
                 lines.extend([""] * (2 if mode_index and table_index == 0 else 1))
             for index in range(16):
                 row = rows.pop(base + 56 * (16 * mode_index + index))
                 lines.append(f"    {table}[{mode}][{index}] = {row};")
-    if rows or pending:
+    if rows:
         raise ValueError("unexpected extra controller map rows")
     return "\n".join(lines) + "\n"

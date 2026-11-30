@@ -38,6 +38,11 @@ GBID_ROW = struct.Struct('<i64si')           # {GlobalGBID, char[64], GameBalanc
 
 def _objdump(elf: Path, start: int, size: int) -> str:
     exe = shutil.which('llvm-objdump') or '/opt/homebrew/opt/llvm/bin/llvm-objdump'
+    if not Path(exe).exists() and not shutil.which(exe):
+        import a64                                # no LLVM: the tools' own minimal decoder
+        image = vd.ELF(elf)
+        return a64.objdump_text(lambda va, n: image.data[image.offset(va):image.offset(va) + n],
+                                start, start + size)
     return subprocess.run([exe, '-d', '--no-show-raw-insn', f'--start-address={start:#x}',
                            f'--stop-address={start + size:#x}', str(elf)],
                           capture_output=True, text=True, check=True).stdout
@@ -80,11 +85,12 @@ def lookup_calls(version: str) -> list[dict]:
             dest = int(args[0].split()[0], 16) if args[0].startswith('0x') else None
             if dest == target:
                 mask, bucket, index, group, string, flags = (regs.get(str(i)) for i in range(6))
+                variable = string[1] if isinstance(string, tuple) and string[0] == 'deref' else None
                 if isinstance(string, tuple):            # GOT slot or pointer variable
-                    string = string[1]
+                    string = None if variable is not None else string[1]
                 calls.append({'mask': mask, 'bucket': bucket, 'index': index, 'group': group,
                               'path': _cstring(elf, string) if isinstance(string, int) else None,
-                              'flags': flags})
+                              'flags': flags, 'variable': variable})
             if op == 'bl':
                 for i in range(19):
                     regs.pop(str(i), None)
@@ -112,7 +118,12 @@ def lookup_calls(version: str) -> list[dict]:
             regs[d] = ('got', got[slot]) if slot in got else None
         elif op == 'ldr' and args[0].startswith('x') and len(args) == 2:
             base = regs.get(args[1].strip('[]')[1:])     # const char *g = "..." through its GOT slot
-            regs[d] = ('ptr', got[base[1]]) if isinstance(base, tuple) and base[1] in got else None
+            if isinstance(base, int) and base in got:    # address of a pointer variable, via its GOT slot
+                regs[d] = ('var', got[base])
+            elif isinstance(base, tuple) and base[0] == 'var':
+                regs[d] = ('deref', base[1])            # the variable's value, read at run time
+            else:
+                regs[d] = ('ptr', got[base[1]]) if isinstance(base, tuple) and base[1] in got else None
         elif op not in ('stp', 'str', 'strb', 'strh', 'cmp', 'cmn', 'tst', 'cbz', 'cbnz', 'tbz',
                         'tbnz', 'ccmp', 'b.eq', 'b.ne'):
             regs.pop(d, None)

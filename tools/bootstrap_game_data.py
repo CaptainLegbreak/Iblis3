@@ -4,6 +4,7 @@
   python3 tools/bootstrap_game_data.py GAME_DIR                 # 2.6.2: everything, from the .nss
   python3 tools/bootstrap_game_data.py --raw-tables 2.7.7       # later version: RAW_TABLES only
   python3 tools/bootstrap_game_data.py --raw-tables 2.7.7 --check
+  python3 tools/bootstrap_game_data.py --only 2.7.7 [GAME_2_7_7_DIR]   # no 2.6.2 dump at all
 
 For a later version (--version, default tools/config.toml) the 2.6.2 includes are generated and
 verified first; the version then replaces the includes it changed (RAW_TABLES, lua_tables.inc,
@@ -25,6 +26,7 @@ from game_protoc import build_protoc
 from game_sno_tables import generate
 from project_version import VERSION
 from validation.elf import Elf
+from data import relative_relocs
 from verify_original_inputs import InputError, require_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,19 +162,39 @@ def nvn_entry_points(image, version="2.6.2"):
     return "".join(f"NVN_ENTRY({name[3:].decode('ascii')})\n" for name in names)
 
 
-def gameplay_tables(image, relocations):
+# Tables 2.6.2 reads from the .nss by symbol. For 2.7.7 the addresses are the operands of the
+# code that uses each table in data/2.7.7/main.elf (or its data symbol):
+#   events     the 135 {category, event, label, operand} rows (EventGetByID is inlined; the run of
+#              135 24-byte rows with a relocated label is unique in .data)
+#   palette    FontGetColorForFontSpecifier (0x710066c000: adrp/add)
+#   hotbar     PlayerSetHotbarBtnAssignment (0x7100520b60: adrp/add of sGetAnchorName's table)
+#   mirror     MirrorImageBrainActionUpdate (0x71008556b0: adrp/add)
+#   sounds     UIGame::DisplayError (0x71003d65e0: adrp/add, then ldr w by GameError; 196 in 2.7.7)
+#   issuer     _ZL23BD_DEFAULT_ISS_ENV_JSON in data/2.7.7/data_symbols.csv
+GAMEPLAY = {
+    "2.6.2": {"events": (0x103b4e0, 135), "palette": 0xe538a0, "hotbar": 0x104ad30,
+              "mirror": 0x1097e08, "sounds": (0xe4495c, 185), "issuer": (0xe3ca60, 406)},
+    "2.7.7": {"events": (0x10a0b68, 135), "palette": 0xec8fa0, "hotbar": 0x10aeb80,
+              "mirror": 0x10fce68, "sounds": (0xebb7f0, 196), "issuer": (0xeb2d5c, 406)},
+}
+
+
+def gameplay_tables(image, relocations, version="2.6.2"):
+    where = GAMEPLAY[version]
+
     def string_at_pointer(slot):
         address = relocations[slot]
         raw = image.read_vaddr(address, 1024)
         return json.dumps(raw[:raw.index(0)].decode("ascii"))
 
     events = []
-    for slot in range(0x103b4e0, 0x103b4e0 + 135 * 24, 24):
+    start, count = where["events"]
+    for slot in range(start, start + count * 24, 24):
         category, event, operand = struct.unpack("<ii8xi4x", image.read_vaddr(slot, 24))
         label = string_at_pointer(slot + 8)
         events.append(f"    {{ {category}, {event}, {label}, {operand} }},\n")
 
-    palette = image.read_vaddr(0xe538a0, 40 * 4)
+    palette = image.read_vaddr(where["palette"], 40 * 4)
     return {
         "achievement_events.inc": "".join(events),
         "font_colors.inc": "".join(
@@ -180,12 +202,28 @@ def gameplay_tables(image, relocations):
             for rgba in struct.iter_unpack("4B", palette)
         ),
         "hotbar_anchors.inc": "".join(
-            f"    case {2 + i}: return {string_at_pointer(0x104ad30 + 8 * i)};\n" for i in range(4)
+            f"    case {2 + i}: return {string_at_pointer(where['hotbar'] + 8 * i)};\n" for i in range(4)
         ),
         "mirror_attacks.inc": "".join(
-            f"        {string_at_pointer(0x1097e08 + 8 * i)},\n" for i in range(3)
+            f"        {string_at_pointer(where['mirror'] + 8 * i)},\n" for i in range(3)
         ),
     }
+
+
+def error_sounds(image, version="2.6.2"):
+    address, count = GAMEPLAY[version]["sounds"]
+    sounds = struct.unpack(f"<{count}I", image.read_vaddr(address, count * 4))
+    return "\n".join(
+        "    " + ", ".join(map(str, sounds[i:i + 10])) + "," for i in range(0, len(sounds), 10)
+    ) + "\n"
+
+
+def issuer_mapping(image, version="2.6.2"):
+    address, size = GAMEPLAY[version]["issuer"]
+    issuer_data = image.read_vaddr(address, size)
+    if not issuer_data.endswith(b"\0"):
+        raise ValueError("unterminated Switch issuer mapping")
+    return json.dumps(issuer_data[:-1].decode("ascii")) + "\n"
 
 
 # Fixed-size tables copied row by row from the image: (include name, address, rows, row layout).
@@ -332,15 +370,8 @@ def bootstrap(args):
     tables["nvn_entry_points.inc"] = nvn_entry_points(image)
     tables.update(gameplay_tables(image, lua_image.relocations))
     tables["lua_tables.inc"], evidence = generate_lua_tables(lua_image)
-    sounds = struct.unpack("<185I", image.read_vaddr(0xe4495c, 185 * 4))
-    tables["error_sounds.inc"] = "\n".join(
-        "    " + ", ".join(map(str, sounds[i:i + 10])) + "," for i in range(0, len(sounds), 10)
-    ) + "\n"
-
-    issuer_data = image.read_vaddr(0xe3ca60, 406)
-    if not issuer_data.endswith(b"\0"):
-        raise ValueError("unterminated Switch issuer mapping")
-    tables["issuer_mapping.inc"] = json.dumps(issuer_data[:-1].decode("ascii")) + "\n"
+    tables["error_sounds.inc"] = error_sounds(image)
+    tables["issuer_mapping.inc"] = issuer_mapping(image)
 
     tables.update(raw_tables(image, "2.6.2"))
 
@@ -399,6 +430,65 @@ def bootstrap(args):
     print(f"Ready: {len(descriptors)} verified binding pairs and {len(tables)} local data includes.")
 
 
+def bootstrap_version_only(version, game=None):
+    """Every local data include from data/<version>/main.elf alone, with no 2.6.2 dump.
+
+    Includes the manifest pins for the version are checked against those pins; the rest
+    (2.6.2 pins them only from the .nss) cannot be, and are reported as unverified.
+    The protobuf bindings are written separately by tools/bootstrap_protobuf.py."""
+    import game_button_maps
+    import game_sno_calls as calls
+    import global_sno_map as gsm
+
+    elf_path = ROOT / "data" / version / "main.elf"
+    if not elf_path.is_file():
+        if game is None:
+            raise ValueError(f"{elf_path} is missing: pass the {version} game folder (exefs/main) to convert it")
+        import nso2elf
+        elf_path.write_bytes(nso2elf.convert((game / "exefs/main").read_bytes()))
+        print(f"Wrote {elf_path.relative_to(ROOT)} from {game / 'exefs/main'}")
+    image = Elf(elf_path)
+    manifest = json.loads((ROOT / "config/local_game_data.json").read_text())
+
+    tables, evidence = version_tables(image, version)
+    header = gsm.HEADER.read_text()
+    sno_names = calls.enum_names(header, r"GLOBALSNO_(?!FLAG_)\w+")
+    gbid_names = calls.enum_names(header, r"GLOBALGBID_\w+")
+    groups = calls.enum_names((ROOT / "src/X/Common/SNO/SNOFiles.h").read_text(), r"(?!SNOENTRY_)[A-Z0-9_]+_SNO")
+    tables["sno_calls.inc"] = calls.sno_calls_fresh(calls.extras_normalized(gsm.lookup_calls(version)),
+                                                    sno_names, groups, calls.pointer_variables(version))
+    tables["gbid_rows.inc"] = calls.gbid_rows(gsm.gbid_rows(version), gbid_names)
+    tables["button_maps.inc"] = game_button_maps.generate_buttons_version(ROOT, version)
+    tables.update(gameplay_tables(image, relative_relocs(image), version))
+    tables["error_sounds.inc"] = error_sounds(image, version)
+    tables["issuer_mapping.inc"] = issuer_mapping(image, version)
+
+    if tables.keys() != manifest["includes"].keys():
+        raise ValueError(f"generated include inventory differs from manifest: "
+                         f"{sorted(tables.keys() ^ manifest['includes'].keys())}")
+    pins = manifest["versions"].get(version, {})
+    verified, differ, unverified = [], [], []
+    for name, text in sorted(tables.items()):
+        pin = pins.get("includes", {}).get(name)
+        (unverified if pin is None else verified if digest(text.encode()) == pin else differ).append(name)
+    if pins.get("lua_evidence_sha256") not in (None, digest(evidence.encode())):
+        differ.append("SWIG evidence")
+
+    outputs = {INCLUDES / name: text.encode() for name, text in tables.items()}
+    outputs[ROOT / "build/try/lua_wrapper_evidence/tables.evidence.json"] = evidence.encode()
+    for path, content in outputs.items():
+        if path.is_file() and path.read_bytes() == content:
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    print(f"{version} only: {len(tables)} local data includes written.")
+    print(f"  match the {version} pins: {', '.join(verified) or '-'}")
+    print(f"  differ from the {version} pins: {', '.join(differ) or '-'}")
+    print(f"  not pinned for {version} (2.6.2 pins them from its .nss): {', '.join(unverified) or '-'}")
+    print("Next: python3 tools/bootstrap_protobuf.py (the protobuf bindings).")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path, nargs="?", help="extracted directory containing exefs/ and romfs/")
@@ -407,6 +497,10 @@ def main():
     parser.add_argument("--raw-tables", metavar="VERSION", choices=sorted(RAW_TABLES),
                         help="only write the fixed-size attribute/particle tables from data/VERSION/main.elf")
     parser.add_argument("--check", action="store_true", help="with --raw-tables: compare, write nothing")
+    parser.add_argument("--only", metavar="VERSION", choices=sorted(set(GAMEPLAY) - {"2.6.2"}),
+                        help="generate every include from data/VERSION/main.elf alone, with no 2.6.2 dump "
+                             "(GAME, if given, is that version's folder; its exefs/main is converted when "
+                             "main.elf is missing)")
     parser.add_argument("--nso", type=Path, help="alternative location of the compressed NSO for setup")
     parser.add_argument("--objdump", default="llvm-objdump")
     compiler = parser.add_mutually_exclusive_group()
@@ -418,6 +512,11 @@ def main():
     args = parser.parse_args()
     if args.raw_tables:
         raise SystemExit(write_raw_tables(args.raw_tables, args.check))
+    if args.only:
+        try:
+            raise SystemExit(bootstrap_version_only(args.only, args.game.resolve() if args.game else None))
+        except (OSError, ValueError, KeyError) as error:
+            parser.exit(1, f"Game-data bootstrap failed: {error}\n")
     if args.game is None:
         parser.error("the game directory is required (or pass --raw-tables VERSION)")
     # Subprocesses run in a private staging directory. Resolve relative tool paths up front.

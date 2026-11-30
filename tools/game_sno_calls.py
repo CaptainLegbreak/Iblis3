@@ -60,12 +60,17 @@ def _key(call: dict) -> tuple:
     return (call['mask'], call['bucket'], call['group'], call['path'], call['flags'], call['index'] is None)
 
 
-def render_call(call: dict, index_name: str, groups: dict[int, str]) -> str:
+def render_call(call: dict, index_name: str, groups: dict[int, str],
+                variables: dict[int, str] | None = None) -> str:
     flags = CONSOLE if call['flags'] is None else flag_expression(call['flags'], FLAGS)
-    if call['path'] is None:
+    if call['path'] is not None:
+        path = json.dumps(call['path'])
+    elif call.get('variable') is not None and call['variable'] in (variables or {}):
+        path = variables[call['variable']]           # extern const char * const, read at run time
+    else:
         raise ValueError(f'new call without a decoded path: {call}')
     text = (f'sLookupSNO({flag_expression(call["mask"], PLATFORMS)}, {BUCKETS[call["bucket"]]}, '
-            f'{index_name}, {groups[call["group"]]}, {json.dumps(call["path"])}, {flags})')
+            f'{index_name}, {groups[call["group"]]}, {path}, {flags})')
     return f'    if ({text}) nExtrasIndex++;' if call['index'] is None else f'    {text};'
 
 
@@ -107,6 +112,28 @@ def sno_calls(old_calls: list, old_lines: list[str], new_calls: list, sno_names:
             added += 1
         out.append(line)
     return '\n'.join(out) + '\n', reused, added
+
+
+def sno_calls_fresh(new_calls: list, sno_names: dict[int, str], groups: dict[int, str],
+                    variables: dict[int, str]) -> str:
+    """Include text written only from the version's own calls (no 2.6.2 template): every
+    line is rendered from its decoded fields; a path read from a pointer variable is named
+    by that variable (variables: {address: C name}). Calls are already extras_normalized."""
+    out = []
+    for call in new_calls:
+        if call['index'] is None and DECL not in out:
+            out.append(DECL)
+        name = 'nExtrasIndex' if call['index'] is None else sno_names[call['index']]
+        out.append(render_call(call, name, groups, variables))
+    return '\n'.join(out) + '\n'
+
+
+def pointer_variables(version: str) -> dict[int, str]:
+    """{address: C name} of the plain (unmangled) data symbols of a version."""
+    import csv
+    with (ROOT / 'data' / version / 'data_symbols.csv').open(newline='') as fh:
+        return {int(r['Address'], 16) - gsm.vd.CSV_BASE: r['Name'] for r in csv.DictReader(fh)
+                if re.fullmatch(r'[A-Za-z_]\w*', r['Name']) and not r['Name'].startswith('_Z')}
 
 
 def gbid_rows(rows: list[tuple[int, str, int]], gbid_names: dict[int, str]) -> str:

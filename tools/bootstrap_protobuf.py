@@ -63,7 +63,16 @@ def default_protoc() -> str:
 
 def generate(version: str, protoc: str) -> dict[Path, bytes]:
     found = descriptors(ROOT, version)
-    baseline = descriptors(ROOT, '2.6.2') if version != '2.6.2' else found
+    if version == '2.6.2':
+        baseline = found
+    elif (ROOT / 'data/2.6.2/main.elf').is_file():
+        baseline = descriptors(ROOT, '2.6.2')
+    else:
+        # No 2.6.2 image: which descriptors are unchanged is unknown, so no header keeps the
+        # 2.6.2 layout checks (static_asserts only; the bindings themselves are the same).
+        print('data/2.6.2/main.elf is missing: writing the headers without the 2.6.2 layout checks',
+              file=sys.stderr)
+        baseline = {}
     raw = {name: data for name, (_, data) in found.items() if (BINDINGS / 'layout' / f'{name}.inc').is_file()}
     out_version = subprocess.check_output([protoc, '--version'], text=True).strip()
     if out_version != 'libprotoc 2.6.0':

@@ -26,8 +26,9 @@ How the port was made, and its details, are in [docs/port_2_7_7.md](docs/port_2_
 
 ## Setting up for 2.7.7
 
-2.7.7 ships no debug (`.nss`) file, so the game-data step needs **two** dumps
-of your own copy: the cartridge version 2.6.2 (laid out as described below), and the
+2.7.7 ships no debug (`.nss`) file, so the verified game-data step needs **two** dumps
+of your own copy (or see [With only the 2.7.7 update](#with-only-the-277-update-no-262-dump)
+for an unverified path that needs only the update): the cartridge version 2.6.2 (laid out as described below), and the
 game's program after updating to 2.7.7.
 
 1. Do the 2.6.2 steps under [Getting the game files](#getting-the-game-files) and
@@ -50,7 +51,46 @@ game's program after updating to 2.7.7.
    python3 tools/bootstrap_protobuf.py --check   # 0 of 48 differ
    ```
 
-That is all NSD3Recomp needs: point it at this checkout. To build the Switch binary
+That is all NSD3Recomp needs: point it at this checkout.
+
+### With only the 2.7.7 update (no 2.6.2 dump)
+
+If you do not have the cartridge version 2.6.2, every generated file can instead come
+from the 2.7.7 update's `exefs/main` alone. No `nx2elf`, LLVM or C++ compiler is needed:
+the steps below use Python 3.10+ and a prebuilt `protoc` 2.6.0.
+
+1. Extract the 2.7.7 update's ExeFS (and, to play, its RomFS) from your own dump. One way
+   to do that with hactool is in [AGENTS.md](AGENTS.md#1-extract-the-277-update-with-hactool).
+2. Generate the game data. This converts `exefs/main` to `data/2.7.7/main.elf` with
+   [`tools/nso2elf.py`](tools/nso2elf.py) when it is missing, then writes all 16 includes:
+
+   ```sh
+   python3 tools/bootstrap_game_data.py --only 2.7.7 /path/to/2.7.7
+   ```
+
+3. Generate the protobuf bindings with protoc 2.6.0. Use a copy you build with
+   `--build-protoc`, or the `protoc-2.6.0-win32.zip` attached to protobuf's own
+   [v2.6.0 release](https://github.com/protocolbuffers/protobuf/releases/tag/v2.6.0) on Windows:
+
+   ```sh
+   python3 tools/bootstrap_protobuf.py --protoc /path/to/protoc-2.6.0
+   ```
+
+What this path cannot prove:
+
+- Its `main.elf` is not byte-identical to `nx2elf`'s, so the SHA-256 above does not apply.
+  The 8 includes the manifest pins for 2.7.7 still match their pins exactly.
+- `sno_calls.inc` is rendered from the decoded calls rather than 2.6.2's reviewed lines,
+  so it differs from its pin. It makes the same calls.
+- Seven includes are pinned only for 2.6.2, from its `.nss`, so nothing checks their
+  2.7.7 contents: `achievement_events`, `button_maps`, `error_sounds`, `font_colors`,
+  `hotbar_anchors`, `issuer_mapping` and `mirror_attacks`.
+- The protobuf headers leave out the 2.6.2 layout `static_assert`s, and nothing pins the
+  2.7.7 bindings.
+
+In NSD3Recomp, configure with `-DD3_SIZE_HINTS=` so it does not look for the 2.6.2
+`.nss`. Data sizes then come from the distance to the next symbol. Details, and what each
+step changed, are in [AGENTS.md](AGENTS.md). To build the Switch binary
 itself and compare it with the original, see
 [Setting up a checkout](docs/port_2_7_7.md#setting-up-a-checkout) (2.7.7 uses clang
 7.1.0).
