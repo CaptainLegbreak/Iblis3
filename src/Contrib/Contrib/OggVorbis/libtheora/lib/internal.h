@@ -42,7 +42,7 @@
 # include "quant.h"
 
 /*Some assembly constructs require aligned operands.*/
-# if defined(OC_X86_ASM) || defined(__aarch64__) /* D3: th_dec_ctx is 0xe190 (16-aligned) in the 2.6.2 DWARF */
+# if defined(OC_X86_ASM) || defined(__aarch64__) || defined(__x86_64__) /* D3: th_dec_ctx is 0xe190 (16-aligned) in the 2.6.2 DWARF; x86-64 for the desktop port */
 #  if defined(__GNUC__)
 #   define OC_ALIGN8(expr) expr __attribute__((aligned(8)))
 #   define OC_ALIGN16(expr) expr __attribute__((aligned(16)))

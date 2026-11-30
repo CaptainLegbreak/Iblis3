@@ -15,4 +15,8 @@ typedef intptr_t AtomicWord;
 }  // namespace protobuf
 }  // namespace google
 
+#if defined(__aarch64__)
 #include "atomicops_internals_arm64_gcc.h"
+#else
+#include "atomicops_internals_generic_gcc.h"  // desktop ports on other architectures
+#endif
