@@ -450,8 +450,10 @@ LIBPROTOBUF_EXPORT string SimpleItoa(int i);
 LIBPROTOBUF_EXPORT string SimpleItoa(unsigned int i);
 LIBPROTOBUF_EXPORT string SimpleItoa(long i);
 LIBPROTOBUF_EXPORT string SimpleItoa(unsigned long i);
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 LIBPROTOBUF_EXPORT string SimpleItoa(long long i);
 LIBPROTOBUF_EXPORT string SimpleItoa(unsigned long long i);
+#endif
 
 // ----------------------------------------------------------------------
 // SimpleDtoa()

@@ -21,8 +21,10 @@ template <> struct is_arithmetic<int> { static const bool value = true; };
 template <> struct is_arithmetic<unsigned int> { static const bool value = true; };
 template <> struct is_arithmetic<long> { static const bool value = true; };
 template <> struct is_arithmetic<unsigned long> { static const bool value = true; };
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> struct is_arithmetic<long long> { static const bool value = true; };
 template <> struct is_arithmetic<unsigned long long> { static const bool value = true; };
+#endif
 template <> struct is_arithmetic<float> { static const bool value = true; };
 template <> struct is_arithmetic<double> { static const bool value = true; };
 template <> struct is_arithmetic<long double> { static const bool value = true; };

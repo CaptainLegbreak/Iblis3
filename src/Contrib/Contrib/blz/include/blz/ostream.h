@@ -109,14 +109,18 @@ public:
         return write(buf, len);
     }
 
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
     basic_ostream& operator<<(long long n) {
         return *this << static_cast<long>(n);
     }
+#endif
 
     // line 159
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
     basic_ostream& operator<<(unsigned long long n) {
         return *this << static_cast<unsigned long>(n);
     }
+#endif
 
     // line 167
     basic_ostream& operator<<(float f) {

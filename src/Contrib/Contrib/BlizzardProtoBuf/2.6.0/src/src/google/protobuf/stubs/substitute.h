@@ -41,10 +41,12 @@ class SubstituteArg {  // size 0x30
     : text_(FastLongToBuffer(value, scratch_)), size_(strlen(text_)) {}
   inline SubstituteArg(unsigned long value)
     : text_(FastULongToBuffer(value, scratch_)), size_(strlen(text_)) {}
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
   inline SubstituteArg(long long value)
     : text_(FastInt64ToBuffer(value, scratch_)), size_(strlen(text_)) {}
   inline SubstituteArg(unsigned long long value)
     : text_(FastUInt64ToBuffer(value, scratch_)), size_(strlen(text_)) {}
+#endif
   inline SubstituteArg(float value)
     : text_(FloatToBuffer(value, scratch_)), size_(strlen(text_)) {}
   inline SubstituteArg(double value)

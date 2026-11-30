@@ -106,8 +106,10 @@ template <> class numeric_limits<int> : public numeric_limits_integer_signed_<in
 template <> class numeric_limits<unsigned int> : public numeric_limits_integer_unsigned_<unsigned int> {};
 template <> class numeric_limits<long> : public numeric_limits_integer_signed_<long, unsigned long> {};
 template <> class numeric_limits<unsigned long> : public numeric_limits_integer_unsigned_<unsigned long> {};
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> class numeric_limits<long long> : public numeric_limits_integer_signed_<long long, unsigned long long> {};
 template <> class numeric_limits<unsigned long long> : public numeric_limits_integer_unsigned_<unsigned long long> {};
+#endif
 
 template <>
 class numeric_limits<float> {

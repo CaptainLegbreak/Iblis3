@@ -1066,6 +1066,7 @@ string SimpleItoa(unsigned long i) {
     FastUInt64ToBufferLeft(i, buffer));
 }
 
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 string SimpleItoa(long long i) {
   char buffer[kFastToBufferSize];
   return (sizeof(i) == 4) ?
@@ -1079,6 +1080,7 @@ string SimpleItoa(unsigned long long i) {
     FastUInt32ToBufferLeft(i, buffer) :
     FastUInt64ToBufferLeft(i, buffer));
 }
+#endif
 
 // ----------------------------------------------------------------------
 // SimpleDtoa()

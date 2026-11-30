@@ -115,8 +115,10 @@ template <> struct _is_integral<int> : true_type {};
 template <> struct _is_integral<unsigned int> : true_type {};
 template <> struct _is_integral<long> : true_type {};
 template <> struct _is_integral<unsigned long> : true_type {};
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> struct _is_integral<long long> : true_type {};
 template <> struct _is_integral<unsigned long long> : true_type {};
+#endif
 template <typename T> struct is_integral : _is_integral<typename remove_cv<T>::type> {};
 
 template <typename T> struct _is_floating_point : false_type {};
@@ -215,7 +217,9 @@ template <> struct _is_signed<wchar_t> : bool_constant<(wchar_t)-1 < (wchar_t)0>
 template <> struct _is_signed<short> : true_type {};
 template <> struct _is_signed<int> : true_type {};
 template <> struct _is_signed<long> : true_type {};
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> struct _is_signed<long long> : true_type {};
+#endif
 template <> struct _is_signed<float> : true_type {};
 template <> struct _is_signed<double> : true_type {};
 template <> struct _is_signed<long double> : true_type {};
@@ -284,7 +288,9 @@ template <> struct _make_unsigned<signed char> { typedef unsigned char type; };
 template <> struct _make_unsigned<short> { typedef unsigned short type; };
 template <> struct _make_unsigned<int> { typedef unsigned int type; };
 template <> struct _make_unsigned<long> { typedef unsigned long type; };
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> struct _make_unsigned<long long> { typedef unsigned long long type; };
+#endif
 
 template <typename T> struct _make_signed { typedef T type; };
 template <> struct _make_signed<char> { typedef signed char type; };
@@ -292,7 +298,9 @@ template <> struct _make_signed<unsigned char> { typedef signed char type; };
 template <> struct _make_signed<unsigned short> { typedef short type; };
 template <> struct _make_signed<unsigned int> { typedef int type; };
 template <> struct _make_signed<unsigned long> { typedef long type; };
+#ifndef D3_LONG_IS_LONG_LONG  // desktop ports where long is rewritten to long long (NSD3Recomp, Windows)
 template <> struct _make_signed<unsigned long long> { typedef long long type; };
+#endif
 
 // line 988: copies the cv-qualifiers of U onto T.
 template <typename T, typename U>
