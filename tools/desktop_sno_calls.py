@@ -214,6 +214,11 @@ ROLE_ALIASES = {
     "TEXTURE_BANNER_NAMEPLATE_PATTERN": ("TEXTURE", "Banner_Basic_Pattern_Empty"),
     "OBSERVER_BATTLENET_MAINSCREEN_BLIZZCON": ("OBSERVER", "BattleNet_MainScreen_Demo_Observer"),
     "PLAYER_TITLES": ("STRINGLIST", "PlayerTitles"),
+    # The generic emitter is an Actor; the Tyrael hub dialogue entry is
+    # a list, not a single conversation asset.
+    "HOLODECK_PARTICLE_EMITTER": ("ACTOR", "Particle_emitter"),
+    "SUCCUBUS_ROPE": ("ROPE", "Succubus_Stun_NPC"),
+    "CONVERSATION_LIST_TYRAEL_ACT3": ("CONVERSATIONLIST", "x1_AdventureMode_Tyrael_A3"),
     "GLOBALS": ("GLOBAL", "globals"),
     "GB_EXPERIENCE": ("GAMEBALANCE", "ExperienceTable"),
     "GB_EXPERIENCE_ALT": ("GAMEBALANCE", "ExperienceTableAlt"),
@@ -560,6 +565,10 @@ PRESENTATION_ROLE_NAMES = {
         "MAIL_LEGENDARY_GIFT_RECEIVED": "X1_Console_UI_Gift_Legendary",
     },
     "PARTICLE": {
+        # Separate Revenge, continuous cast, and passive-buff cues.
+        "BARBARIAN_REVENGE_UI_FX": "bottomBar_buttonFX_revengeGlow",
+        "SKILL_CONTINUOUS_FLASH_UI_FX": "bottomBar_buttonFX_frameGlow_continuous",
+        "SKILL_BUFF_GLOW_UI_FX": "bottomBar_buttonFX_passiveGlow_continuous",
         # Flippies and RActors attach these particles for the corresponding actions.
         "FLIPPY_DEFAULT": "g_Flippy",
         "SHRINE": "ExperienceShine_Impact",
@@ -638,6 +647,8 @@ PRESENTATION_ROLE_NAMES = {
         "CORPSE_FOR_NECROMANCER": "p6_Necro_Corpse_Flesh",
     },
     "EFFECTGROUP": {
+        # Item-triggered corpse spawn uses the quiet variant.
+        "NECRO_CORPSE_SPAWN_QUIET": "P6_SoundGroup_Necro_Corpse_Spawn_UniqueGloves21",
         # Presentation roles selected by actor state and server effects.
         "ACTOR_GAINED_ESSENCE": "g_actor_gainedMana",
         "TWINKLE_COLLECTIBLE": "itemFlippy_devilsHand_med",
@@ -714,6 +725,14 @@ PRESENTATION_ROLE_NAMES = {
         "CONSOLE_EQUIPMENT_MANAGER_EMPTY_LOADOUT": "Console_EquipmentManager_EmptySlot_LoadoutObserver",
     },
     "POWER": {
+        # Promo actor power tags and the typed Hellfire item passive, not the class trait.
+        "D3_CE_BUFF": "CollectorsEditionBuff",
+        "HOTS_CE_BUFF": "BugWingsBuff",
+        "X1_CE_PET": "X1_SpectralHound_Buff",
+        "WOD_CE_BUFF": "WoDFlagBuff",
+        "X1_PREORDER_BUFF": "x1_ImperiusWingsBuff",
+        "SUMMON_COSMETIC_PET": "Cosmetic_SpectralHound_Buff",
+        "HELLFIRE_AMULET_HEAVENLY_STRENGTH": "ItemPassive_Unique_Ring_789_x1",
         # The scroll and initial Fallen summon use dedicated script powers.
         "USE_HEARTH_SCROLL": "Hearth",
         "FALLEN_SUMMON_ONSPAWN": "Summon_Fallen_OnSpawn",
@@ -736,6 +755,10 @@ PRESENTATION_ROLE_NAMES = {
         "INVISIBLE_BUFF": "Generic_SetInvisible",
         "WITCHDOCTOR_SUMMON_ZOMBIEDOG_PASSIVE_SPAWNER": "Trait_WitchDoctor_ZombieDogSpawner_Passive",
         "UPSCALE_BUFF": "PlayerUpscaledBuff",
+    },
+    "ROPE": {
+        # Identify All uses the Book of Cain; Succubus stun has its own NPC tether.
+        "IDENTIFY_ALL": "Id_All_Book_Of_Cain_Rope",
     },
 }
 
@@ -832,6 +855,8 @@ PROGRESSION_ROLE_NAMES = {
         "CHALLENGE_RIFTS": "Weekly_Challenge_Hub",
     },
     "LEVELAREA": {
+        # The Act III ruins belong to the frost-city area.
+        "RUINS": "A3_dun_ruins_frost_city_A_01",
         "OLD_ROAD": "A1_TrOut_Old_Tristram_Road",
         "OLD_TRISTRAM": "A1_TrOut_Old_Tristram",
         "DUNGEON_FINDER_POPULATIONS": "X1_LR_DungeonFinder",
@@ -844,6 +869,9 @@ PROGRESSION_ROLE_NAMES = {
         "END_GAME_X1": "X1_Malthael_Boss_Arena",
     },
     "QUEST": {
+        # The Anniversary event suppresses the overlapping Death Cellar bounty.
+        "ANNIVERSARY_EVENT_DISABLED_BOUNTY": "X1_Bounty_A1_OldTristram_Event_DeathCellar",
+        "TRIAL_END": "SkeletonKing",
         "DYNAMIC": "X1_OpenWorld_Quest",
         "DUNGEONFINDER_TIERED": "X1_LR_TieredRift",
         "WEEKLY_CHALLENGE": "p2_LR_WeeklyChallenge",
@@ -888,6 +916,9 @@ PROGRESSION_ROLE_NAMES = {
         "MALTHAEL": "X1_Fortress_MalthaelFight",
     },
     "MONSTER": {
+        # Distinct first-kill treasure classes identify the exact Monster variants.
+        "UNIQUE_UNBURIED": "Unburied_A_Unique",
+        "UNIQUE_DEATH_MAIDEN": "x1_DeathMaiden_Unique_B",
         "WRETCHED_QUEEN": "Unique_WretchedQueen",
         "BELIAL": "Belial_True_Form",
         "URZAEL": "X1_Urzael_Boss",
@@ -897,6 +928,8 @@ PROGRESSION_ROLE_NAMES = {
         "ANNIVERSARY_DIABLO": "p43_D1_Boss_Diablo",
     },
     "ACTOR": {
+        # The summoning scroll needs a combat actor if its nearby pool is empty.
+        "SUMMONING_SCROLL_FALLBACK": "FallenChampion_B",
         # These UI props are separate actors from their effects and observers.
         "PVP_UI_BANNER": "PvP_Banner_A",
         "ACHIEVEMENT_FANFARE_EMITTER": "Achievement_toast_UI",
@@ -925,6 +958,8 @@ PROGRESSION_ROLE_NAMES = {
         "KEY_WARDEN_A4": "TerrorDemon_A_Unique_Uber",
     },
     "AISTATE": {
+        # Generic taunt is distinct from the melee and projectile behavior variants.
+        "TAUNTED": "GenericTaunted",
         # The console attacker cap transitions to the merge state.
         "CONSOLE_ATTACKER_CAP_REACHED": "Console_Attacker_Cap_Merge",
     },

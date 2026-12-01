@@ -73,6 +73,14 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
         self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
 
+    def test_item_powers_and_first_kill_monsters_are_not_generic_assets(self):
+        self.assertEqual(sno.presentation_spellings("POWER", "HELLFIRE_AMULET_HEAVENLY_STRENGTH"),
+                         ["ItemPassive_Unique_Ring_789_x1"])
+        self.assertNotEqual(sno.presentation_spellings("POWER", "X1_CE_PET"),
+                            sno.presentation_spellings("POWER", "SUMMON_COSMETIC_PET"))
+        self.assertEqual(sno.progression_spellings("MONSTER", "UNIQUE_UNBURIED"), ["Unburied_A_Unique"])
+        self.assertEqual(sno.progression_spellings("ACTOR", "UNIQUE_UNBURIED"), [])
+
     def test_portal_sound_and_necromancer_view_keep_the_console_roles(self):
         self.assertEqual(sno.presentation_spellings("SOUND", "PORTAL_HIGHLIGHT"),
                          ["Object_Portal_MouseOver"])
