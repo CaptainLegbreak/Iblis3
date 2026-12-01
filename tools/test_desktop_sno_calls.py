@@ -198,6 +198,18 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.group_and_spellings("POWERS_BRICKHOUSE_EXPLOSION", groups),
                          ("ACTOR_SNO", ["Brickhouse_SmashDoor"]))
 
+    def test_separate_shadow_and_projected_masks(self):
+        groups = {37: "SHADER_SNO", 44: "TEXTURE_SNO"}
+        c = sno.Catalog([(37, "PostFX ToneMap Gray"), (37, "v11 PostFX Desaturate"),
+                         (44, "Default_PMA_Mask"), (44, "Shadow_Mask")], groups)
+        for key, expected in [
+            ("SUBOBJECT_SHADOW_MAP_MASK", "Shadow_Mask"),
+            ("SUBOBJECT_PMA_MASK_TEXTURE", "Default_PMA_Mask"),
+            ("POSTFX_GRAYSCALE_SHADER", "v11 PostFX Desaturate"),
+        ]:
+            group, spellings = sno.group_and_spellings(key, groups)
+            self.assertEqual(c.match(group, spellings)[0], expected)
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")

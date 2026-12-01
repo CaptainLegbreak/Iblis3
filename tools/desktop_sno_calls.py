@@ -251,8 +251,11 @@ ROLE_ALIASES = {
     "OPAQUE_BLACK_TEXTURE": ("TEXTURE", "Black"),
     "OPAQUE_GRAY_TEXTURE": ("TEXTURE", "Gray"),
     "DEFAULT_HERO_LOOKS_APPEARANCE": ("APPEARANCE", "Default_Character_Looks"),
+    "DEFAULT_NECRO_REVIVE_APPEARANCE": ("APPEARANCE", "p6_Necro_Revive_Default"),
     "SCENE_SELECTED_SHADER": ("SHADER", "Scene_Edit_Selected"),
     "POSTFX_DEBUG_SIM_COLORBLIND_SHADER": ("SHADER", "postfx colorblind sim"),
+    # DRM_GRAYSCALE uses the standalone desaturation pass, not gray tonemap.
+    "POSTFX_GRAYSCALE_SHADER": ("SHADER", "v11 PostFX Desaturate"),
     "POSTFX_DEBUG_DALTONIZE_COLORBLIND_SHADER": ("SHADER", "postfx colorblind daltonize"),
     "POSTFX_FSAA_FXAA_AMD_SHADER": ("SHADER", "postfx fsaa amd fxaa"),
     "POSTFX_VSM_CONSOLE_PPC_SHADER": ("SHADER", "vsm filter_con_ppc"),
@@ -275,6 +278,8 @@ ROLE_ALIASES = {
     "UBER_BOSS_WORLD_04": ("WORLD", "A4dun_Uber_Diablo_ShadowRealm_01"),
     "SUBOBJECT_LIGHTMAP_TEXTURE": ("TEXTURE", "Default_Lightmap"),
     "SUBOBJECT_PMA_MASK_TEXTURE": ("TEXTURE", "Default_PMA_Mask"),
+    # Redraw passes bind alpha/shadow and PMA masks separately.
+    "SUBOBJECT_SHADOW_MAP_MASK": ("TEXTURE", "Shadow_Mask"),
     "SUBOBJECT_PROJECTED_LAYER_SHADER": ("SHADER", "Projected_Layer_PMA"),
     "SUBOBJECT_PROJECTED_LAYER__ALTERNATE_SHADER": ("SHADER", "Projected_Layer_PMA_Alternate"),
     "MARKER_ACTOR_CAMERA": ("ACTOR", "MarkerLocation_Camera"),
