@@ -6698,6 +6698,12 @@ void DefinitionPurgeNonRequired()
     for (int32 i = 0; i < MAX_SNO_GROUPS; i++)
     {
 
+#if defined(D3_NO_SWITCH)
+        // The desktop pack loads the PS4 shader bank before gameplay.
+        // World teardown must leave it resident for the render fast path.
+        if (i == SHADER_SNO)
+            continue;
+#endif
         GroupDefinition * ptGroupDef = GameDefinitionGet(i);
         if (ptGroupDef == NULL)
             continue;
