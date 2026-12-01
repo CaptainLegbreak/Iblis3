@@ -6,7 +6,6 @@
 #include "ScriptEvent.h"
 #include "../../Common/ActorCommonData.h"
 #include "../../Common/Attributes/FastAttributeStructs.h"
-#include "../../Common/Crafting/ItemCraftingSwig.h"
 #include "../../Common/Game.h"
 #include "../../Common/GameBalance.h"
 #include "../../Common/Player.h"
@@ -5449,12 +5448,6 @@ Act QuestGetBountyAct(LPCSTR szQuest)
 
 void UnlockCrafter(VACDID idActorPlayer, CrafterType eCrafterType)
 {
-#if defined(D3_NO_SWITCH)
-    // Desktop scripts may refer to retired crafter names. Reject their
-    // INVALID alias (and COUNT) before the native level tables are indexed.
-    if (eCrafterType < CRAFTER_TYPE_BLACKSMITH || eCrafterType >= CRAFTER_TYPE_COUNT)
-        return;
-#endif
     Player * ptPlayer = PlayerGetByACD(idActorPlayer);
     if (ptPlayer)
         SCrafterUnlock(*ptPlayer, eCrafterType);

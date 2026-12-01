@@ -1261,10 +1261,6 @@ void LobbyServiceInternal::IdleInternal()
 
     case CONNSTATE_AUTH_START:
     {
-#if defined(D3_NO_SWITCH)
-        Disconnect();
-        SetReconnectDelay();
-#else
         BOOL bAuthorizing;
         {
             GamerProfile::ScopedUsersReadLock tScopedLock;
@@ -1292,7 +1288,6 @@ void LobbyServiceInternal::IdleInternal()
 
             m_eConnectionState = CONNSTATE_AUTH_PENDING;
         }
-#endif
         break;
     }
     case CONNSTATE_AUTH_PENDING:
@@ -2454,7 +2449,6 @@ BOOL LobbyServiceInternal::SendGlobalInstantMessage(OnlineUserId idRecipient, co
 
 void LobbyServiceInternal::RunTokenAuthentication_Internal()
 {
-#if !defined(D3_NO_SWITCH)
 
 
 
@@ -2478,7 +2472,6 @@ void LobbyServiceInternal::RunTokenAuthentication_Internal()
     {
         m_bRunningTokenAuthentication = TRUE;
     }
-#endif
 }
 
 

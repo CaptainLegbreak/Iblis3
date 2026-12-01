@@ -63,10 +63,8 @@ static_assert(sizeof(bdAuthSwitch) == 0x3a20, "bdAuthSwitch");
 //   line    25  static const bdUInt16 BD_NSO_NO_SUBSCRIPTION
 //   line    32  static const bdNChar8 BD_DEFAULT_ISS_ENV_JSON[406]
 
-#if !defined(D3_NO_SWITCH)
 // DWARF bdAuthSwitch.h:32; original _ZL23BD_DEFAULT_ISS_ENV_JSON data, including final NUL.
 #line 32
 static const bdNChar8 BD_DEFAULT_ISS_ENV_JSON[406] =
 #include "../../../../../X/Common/generated-game-data/issuer_mapping.inc"
 ;
-#endif

@@ -4228,12 +4228,6 @@ static inline void sEvaluateSNOFileVersion(BOOL fOpenFile, SNOName & snoname, co
             if (dwVersion == snoGroupInfo.tVersions.GetVersion(SIGMAPLATFORM_UNKNOWN))
                 return;
 
-#if defined(D3_NO_SWITCH)
-            const uint32 expectedVersion = snoGroupInfo.tVersions.GetVersion(SIGMAPLATFORM_UNKNOWN);
-            const CRefString fileName = SNOFileGetName(snoname);
-            fprintf(stderr, "Desktop asset version mismatch: %s (group %d, SNO %d), found %u, expected %u.\n",
-                    fileName.str(), (int)snoname.snoGroup, (int)snoname.snoHandle, dwVersion, expectedVersion);
-#endif
             if (dwVersion > snoGroupInfo.tVersions.GetVersion(SIGMAPLATFORM_UNKNOWN))
             {
                 CRefString sSNOName = SNOToString(snoname.snoGroup, snoname.snoHandle, FALSE);

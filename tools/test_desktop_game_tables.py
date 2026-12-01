@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Synthetic PS4 messages, balance assets, and native gameplay-table smoke tests."""
+import os
 import re
 import shutil
 import struct
@@ -128,30 +129,39 @@ class GameTables(unittest.TestCase):
         self.assertNotIn('gbid_rows.inc', preview)
 
     @unittest.skipUnless(shutil.which('c++'), 'requires a host C++ compiler')
-    def test_native_lookup_and_controller(self):
-        # Compile the actual guarded lookup body, not a second implementation of it.
-        source = (ROOT / 'src/X/Client/Achievements/CAchievementUtils.cpp').read_text()
+    def test_desktop_overlay_bounded_lookup(self):
+        overlay = os.environ.get("D3_PATCHED_DECOMP_DIR")
+        if not overlay:
+            self.skipTest("requires Recomp's generated/mods directory (D3_PATCHED_DECOMP_DIR)")
+        source = (Path(overlay) / 'X/Client/Achievements/CAchievementUtils.cpp').read_text()
         start = source.index('const Event * EventGetByID(EventID eID)\n{')
         lookup = source[start:source.index('\n}', start) + 2]
         files = Assets({'d3.achievements_console.pb.bin.achu': achievement_sample()})
         events = tables.achievements(ROOT, files)
-        program = '''
+        self.run_native('''
 #include <cassert>
 #include <cstddef>
-#include <cstring>
-#define D3_NO_SWITCH
 using EventID=int;
 struct Event { int category; int eID; const char *label; int operand; };
 static const Event gEvents[] = {
 ''' + events + '};\n' + lookup + '''
+int main() {
+    assert(EventGetByID(1) && EventGetByID(17000));
+    assert(!EventGetByID(-1) && !EventGetByID(0) && !EventGetByID(987654));
+}
+''')
+
+    @unittest.skipUnless(shutil.which('c++'), 'requires a host C++ compiler')
+    def test_native_controller(self):
+        self.run_native('''
+#include <cassert>
+#include <cstring>
 enum { MAP_GAME, MAP_UI };
 struct Mask { unsigned bits; };
 struct Button { Mask test, mask; int action; const char *name, *icon; };
 static Button NPAD_JOY_FULL_MAP[2][16];
 int main() {
 ''' + tables.controller_map() + '''
-    assert(EventGetByID(1) && EventGetByID(17000));
-    assert(!EventGetByID(-1) && !EventGetByID(0) && !EventGetByID(987654));
     for (const auto &mode : NPAD_JOY_FULL_MAP) {
         assert(mode[0].test.bits == 1 && mode[1].test.bits == 2);
         unsigned used = 0;
@@ -172,7 +182,9 @@ int main() {
         }
     }
 }
-'''
+''')
+
+    def run_native(self, program):
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = Path(tmp) / 'test.cpp', Path(tmp) / 'test'
             src.write_text(program)

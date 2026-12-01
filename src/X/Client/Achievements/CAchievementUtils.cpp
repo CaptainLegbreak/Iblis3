@@ -30,28 +30,18 @@ CRefString DisplayStringFromOperand(OperandCategoryID eID, uint64 operand, CRefS
 
 // DWARF AchievementDefines.h:492, const Event[135]; initializer values decoded from original relocated table.
 #line 492 "X/Common/Achievements/AchievementDefines.h"
-#ifdef D3_NO_SWITCH
-static const Event gEvents[] = {
-#else
 static const Event gEvents[135] = {
-#endif
 #include "../../Common/generated-game-data/achievement_events.inc"
 };
 #line 31 "X/Client/Achievements/CAchievementUtils.cpp"
 const Event * EventGetByID(EventID eID)
 {
     // Inference: original line-36 scan has no bound test; only comparison/backedge. DWARF out-of-line copy is discarded (PC 0, size 36).
-#ifdef D3_NO_SWITCH
-    for (const Event &event : gEvents)
-        if (event.eID == eID) return &event;
-    return NULL;
-#else
     for (int32 i = 0; ; ++i)
     {
         if (gEvents[i].eID == eID)
             return &gEvents[i];
     }
-#endif
 }
 
 

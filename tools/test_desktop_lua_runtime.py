@@ -4,6 +4,8 @@
 On macOS this compiles the tracked Lua runtime using NSD3Recomp's host libc
 compatibility includes. Gameplay command *bodies* are replaced by functions
 which fail if called, except the crafter boundary tested against a dummy player.
+Pass Recomp's generated/mods directory as D3_PATCHED_DECOMP_DIR to test its
+desktop-only guard on invalid crafter IDs as well.
 The real class/property accessors, SWIG runtime and Hydra_Init execute unchanged.
 """
 from pathlib import Path
@@ -31,7 +33,10 @@ class RuntimeTests(unittest.TestCase):
         src = root / "src"
         lua = src / "Contrib/Contrib/lua/src"
         wrapper = (root / d.WRAPPER).read_text()
-        script_util = (root / d.SCRIPT_UTIL).read_text()
+        overlay = os.environ.get("D3_PATCHED_DECOMP_DIR")
+        script_path = ((Path(overlay) / Path(d.SCRIPT_UTIL).relative_to("src"))
+                       if overlay else root / d.SCRIPT_UTIL)
+        script_util = script_path.read_text()
         def section(a, b):
             return wrapper[wrapper.index(a):wrapper.index(b)]
 
@@ -60,14 +65,17 @@ assert(Hydra.INFINITE == 4294967295)
 assert(Hydra.AISTATESET_GBID_TYPE_GUARD_OBJECT == Hydra.AIBEHAVIOR_TYPE_GUARD_OBJECT)
 assert(Hydra.A39_CRAFTER_TYPE_DEVILS_HAND == Hydra.CRAFTER_TYPE_INVALID)
 assert(Hydra.A39_CRAFTER_TYPE_MADE_TO_ORDER == Hydra.CRAFTER_TYPE_INVALID)
-Hydra.UnlockCrafter(42, Hydra.A39_CRAFTER_TYPE_DEVILS_HAND)
-Hydra.UnlockCrafter(42, Hydra.A39_CRAFTER_TYPE_MADE_TO_ORDER)
-Hydra.UnlockCrafter(42, Hydra.A40_CRAFTER_TYPE_COUNT)
 Hydra.UnlockCrafter(42, Hydra.A40_CRAFTER_TYPE_HORADRIM)
 local invalid = Hydra.NAVMESH_HANDLE_NONE
 assert(invalid.nSquareIndex == -1 and invalid.idSScene == -1)
 assert(not Hydra.NavMeshHandle___eq(invalid, invalid))
 assert(getmetatable(invalid) ~= nil)
+"""
+        if overlay:
+            checks += """
+Hydra.UnlockCrafter(42, Hydra.A39_CRAFTER_TYPE_DEVILS_HAND)
+Hydra.UnlockCrafter(42, Hydra.A39_CRAFTER_TYPE_MADE_TO_ORDER)
+Hydra.UnlockCrafter(42, Hydra.A40_CRAFTER_TYPE_COUNT)
 """
         header = """
 #include <stdio.h>
@@ -115,7 +123,7 @@ int main() {
         with tempfile.TemporaryDirectory(prefix="desktop-hydra-") as temp:
             work = Path(temp)
             (work / "smoke.cc").write_text("\n".join([header, core, accessors, stubs, generated, tail, main]))
-            flags = ["-Wno-everything", "-fsigned-char", "-fno-strict-aliasing", "-DNON_MATCHING", "-DD3_NO_SWITCH=1", "-DNDEBUG",
+            flags = ["-Wno-everything", "-fsigned-char", "-fno-strict-aliasing", "-DNON_MATCHING", "-DNDEBUG",
                      "-D_FORTIFY_SOURCE=0", "-I", str(compat), "-I", str(src), "-I", str(lua),
                      "-include", str(compat / "d3_host_prefix.h")]
             def run(argv):
