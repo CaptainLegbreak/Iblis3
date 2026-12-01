@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build the desktop Hydra Lua registration from native wrappers and script-facing headers.
 
 The wrapper implements the Lua calling convention; its overload dispatchers are the
@@ -29,6 +30,9 @@ TYPES = (
 # In addition to the dedicated *Swig.h headers, ScriptUtil exposes common IDs,
 # limits and its default integer argument.
 EXTRA_HEADERS = ("src/X/Common/CommonTypes.h", "src/X/Server/LuaScript/ScriptUtil.h")
+QUEST_STATE = "src/X/Common/Quests/Quests.h"
+QUEST_DEFINITION = "src/X/Common/Definitions/QuestDefinition.h"
+SCRIPT_UTIL = "src/X/Server/LuaScript/ScriptUtil.cpp"
 DEFINITION = re.compile(r'^\s*static\s+int\s+_wrap_(\w+)\s*\(\s*lua_State\s*\*\s*\w+\s*\)\s*\{', re.M)
 OVERLOAD = re.compile(r'(.+)__SWIG_\d+$')
 COMMENTS = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
@@ -119,7 +123,75 @@ def read_constants(root):
     add("WHEEL_DELTA", 120)
     add("DEFAULT_DOT_MAX_STACK_COUNT", 0x10000)
     add("DEFAULT_DESTINATION_SEARCH_RADIUS_MAX", 10.0)
+
+    _compatibility_constants(read, values, add)
     return values
+
+
+def _compatibility_constants(read, values, add):
+    """Provide old script names using desktop semantics, not historic IDs."""
+    # The old AI state-set names precede the stationary behavior. Preserve
+    # the older range without changing any of the live behavior/decision IDs.
+    for suffix in ("NONE", "NORMAL", "ESCORT_FOLLOW", "ESCORT_LEAD", "GUARD_OBJECT", "STALLED"):
+        add("AISTATESET_GBID_TYPE_" + suffix, values["AIBEHAVIOR_TYPE_" + suffix])
+    add("AISTATESET_GBID_TYPE_COUNT", values["AIBEHAVIOR_TYPE_STALLED"] + 1)
+    for suffix in ("NONE", "ACTION_UPDATE", "ON_HIT", "COUNT"):
+        add("AISTATE_GBID_SUBTYPE_" + suffix, values["AIDECISION_TYPE_" + suffix])
+
+    # Old script names passed to the current GetCraftLevel/UnlockCrafter API
+    # must use current crafter IDs, never retired slots. Both legacy alias
+    # families use the current range (COUNT is not a callable crafter).
+    # Devil's Hand and Made to Order have no native crafter; use INVALID.
+    for family in ("A39", "A40"):
+        for suffix in ("INVALID", "BLACKSMITH", "JEWEL", "MYSTIC", "JEWEL_UPGRADE", "COUNT"):
+            add(f"{family}_CRAFTER_TYPE_{suffix}", values["CRAFTER_TYPE_" + suffix])
+        last = "MYSTIC" if family == "A39" else "LAST_IMPROVEABLE"
+        add(f"{family}_CRAFTER_TYPE_LAST_IMPROVEABLE", values["CRAFTER_TYPE_" + last])
+    add("A40_CRAFTER_TYPE_HORADRIM", values["CRAFTER_TYPE_HORADRIM"])
+    for retired in ("DEVILS_HAND", "MADE_TO_ORDER"):
+        add("A39_CRAFTER_TYPE_" + retired, values["CRAFTER_TYPE_INVALID"])
+
+    quest_header = read(QUEST_STATE)
+    quest = dict(constants_from_header(quest_header))
+    quest_states = (("INACTIVE", "UNASSIGNED"), ("ACTIVE", "ACTIVE"), ("COMPLETED", "COMPLETED"))
+    for status, state in quest_states:
+        add("QUEST_STATUS_" + status, quest["QUEST_INSTANCE_" + state])
+    add("QUEST_STATUS_INVALID", -1)
+    # Excludes INVALID and the native-only failure state.
+    add("NUM_QUEST_STATUS", len(quest_states))
+    # The current runtime uses per-objective counters instead of a separate
+    # substate array. Bind the old compatibility limit to the actual capacity.
+    objective_state = re.search(r'\barObjectiveState\[(\d+)\]', quest_header)
+    if not objective_state:
+        raise ValueError("missing native quest objective capacity")
+    add("MAX_QUEST_SUBSTATES", int(objective_state[1]))
+    # Nothing in the desktop quest runtime handles this retired switch. Give
+    # scripts a reserved, inert bit, not any of the existing quest flag bits.
+    flags = {v for n, v in list(quest.items()) + list(constants_from_header(read(QUEST_DEFINITION)))
+             if n.startswith("QUEST_FLAG_")}
+    reserved_flag = next((bit for bit in range(32) if bit not in flags), None)
+    if reserved_flag is None:
+        raise ValueError("no spare quest flag for desktop compatibility")
+    add("QUEST_FLAG_DISABLE_SCRIPT_MESSAGES", reserved_flag)
+
+    # Reference* is identity-only in the native runtime, independent of
+    # target/hardness (the metadata itself supplies assets). Keep those
+    # design-time labels distinct and the native overload default at 0.
+    identities = re.findall(r'CRefString\s+(Reference\w+)\(LPCSTR\s+(\w+),\s*ScriptReferenceType\s+\w+\)\s*'
+                            r'\{\s*return CRefString\((\w+)\);\s*\}', read(SCRIPT_UTIL))
+    defaults = dict(re.findall(r'result\s*=\s*(Reference\w+)\(arg1,\s*(\d+)\);', read(WRAPPER)))
+    identity_names = {fn for fn, arg, result in identities if arg == result}
+    if not defaults or identity_names != defaults.keys() or set(defaults.values()) != {"0"}:
+        raise ValueError("desktop script-reference shims require identity-only native references")
+    targets = ("PC_AND_CONSOLE", "PC_ONLY", "CONSOLE_ONLY")
+    for depth, prefix in enumerate(("SCRIPT_REFERENCE_", "SCRIPT_SOFT_REFERENCE_")):
+        for index, target in enumerate(targets):
+            add(prefix + target, depth * len(targets) + index)
+    add("SCRIPT_REFERENCE_TYPE_INVALID", -1)
+    add("SCRIPT_REFERENCE_TYPE_COUNT", 2 * len(targets))
+
+    # Unsigned duration sentinel; Lua numbers can represent the full uint32.
+    add("INFINITE", (1 << 32) - 1)
 
 
 def render(commands, constants):
@@ -175,7 +247,6 @@ def render(commands, constants):
 
 
 def generate(repo_root, *, allow_partial=False):
-    if not allow_partial:
-        raise ValueError("desktop Lua constants are not fully audited; preview generation only")
+    """Use the same complete desktop Lua profile in strict mode and previews."""
     root = Path(repo_root)
     return {"lua_tables.inc": render(wrappers((root / WRAPPER).read_text()), read_constants(root))}

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import unittest
 from pathlib import Path
 import desktop_lua_tables as d
@@ -24,9 +25,7 @@ class DesktopLuaTests(unittest.TestCase):
 
     def test_source_registration(self):
         root = Path(__file__).resolve().parents[1]
-        with self.assertRaisesRegex(ValueError, "preview"):
-            d.generate(root)
-        result = d.generate(root, allow_partial=True)["lua_tables.inc"]
+        result = d.generate(root)["lua_tables.inc"]
         self.assertIn('{"PowerSendOwnerCheatedDeath",_wrap_PowerSendOwnerCheatedDeath}', result)
         self.assertIn('{"QuadPart",_wrap_LARGE_INTEGER_QuadPart_get,_wrap_LARGE_INTEGER_QuadPart_set}', result)
         self.assertIn('{"__eq",_wrap_NavMeshHandle___eq}', result)
@@ -37,3 +36,18 @@ class DesktopLuaTests(unittest.TestCase):
         self.assertEqual(len(d.TYPES), 12)
         self.assertNotIn("__SWIG_0", result)
         self.assertEqual(result, d.generate(root, allow_partial=True)["lua_tables.inc"])
+
+    def test_desktop_compatibility_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        vals = d.read_constants(root)
+        self.assertEqual(len(vals), 3371)
+        self.assertEqual(vals["AISTATESET_GBID_TYPE_COUNT"], vals["AIBEHAVIOR_TYPE_STATIONARY"])
+        self.assertEqual(vals["AISTATE_GBID_SUBTYPE_ON_HIT"], vals["AIDECISION_TYPE_ON_HIT"])
+        self.assertEqual(vals["A40_CRAFTER_TYPE_HORADRIM"], vals["CRAFTER_TYPE_HORADRIM"])
+        self.assertEqual(vals["A39_CRAFTER_TYPE_DEVILS_HAND"], vals["CRAFTER_TYPE_INVALID"])
+        self.assertEqual(vals["A39_CRAFTER_TYPE_MADE_TO_ORDER"], vals["CRAFTER_TYPE_INVALID"])
+        self.assertEqual(vals["INFINITE"], 0xffffffff)
+        self.assertEqual(vals["QUEST_STATUS_INVALID"], -1)
+        self.assertGreater(vals["MAX_QUEST_SUBSTATES"], 0)
+        self.assertEqual(vals["SCRIPT_REFERENCE_PC_AND_CONSOLE"], 0)
+        self.assertNotEqual(vals["SCRIPT_SOFT_REFERENCE_PC_AND_CONSOLE"], 0)
