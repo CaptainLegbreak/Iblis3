@@ -23,7 +23,7 @@ from tempfile import TemporaryDirectory
 from game_button_maps import generate_buttons
 from game_lua_tables import LuaTableImage, generate_lua_tables
 from game_proto import schema
-from game_protoc import build_protoc
+from game_protoc import NAME as PROTOC_NAME, build_protoc
 from game_sno_tables import generate
 from project_version import VERSION
 from validation.elf import Elf
@@ -403,8 +403,8 @@ def bootstrap(args):
             compiler = args.protoc or "protoc"
             if args.build_protoc or args.protoc_archive:
                 compiler = build_protoc(build, args.protoc_archive)
-            elif not args.protoc and (build / "game-tools/protoc-2.6.0").exists():
-                compiler = str(build / "game-tools/protoc-2.6.0")
+            elif not args.protoc and (build / "game-tools" / PROTOC_NAME).exists():
+                compiler = str(build / "game-tools" / PROTOC_NAME)
             version = subprocess.check_output([compiler, "--version"], text=True).strip()
             if version != "libprotoc 2.6.0":
                 raise ValueError(f"expected libprotoc 2.6.0, found {version}. Pass --build-protoc or --protoc /path/to/protoc-2.6.0")
