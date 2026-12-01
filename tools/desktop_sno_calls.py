@@ -178,8 +178,8 @@ ROLE_ALIASES = {
     "OBSERVER_ZOOMED": ("OBSERVER", "zoom"),
     "OBSERVER_CONSOLE_ZOOMED": ("OBSERVER", "Console_zoom"),
     "OBSERVER_CONSOLE_RETRO": ("OBSERVER", "ConsoleObserverRetro"),
-    "CONSOLE_EVADE": ("POWER", "ConsoleEvade"),
-    "CONSOLE_WARP": ("POWER", "ConsoleWarp"),
+    "CONSOLE_EVADE": ("POWER", "Console_Prototype_Evade"),
+    "CONSOLE_WARP": ("POWER", "Console_Teleport"),
     # Client StringListFetch callers use decorated H2OLayout: and Errors:
     # labels for the same UI and game-error families as these global slots.
     "STRINGLIST_UILAYOUT": ("STRINGLIST", "H2OLayout"),
@@ -192,6 +192,7 @@ ROLE_ALIASES = {
     "QUEST_DUNGEONFINDER": ("QUEST", "x1_LR_DungeonFinder"),
     "DUNGEON_FINDER_ENGINE": ("DUNGEONFINDER", "X1_DungeonFinderEngine"),
     "DUNGEON_FINDER_ENGINE_BLIZZCON": ("DUNGEONFINDER", "DungeonFinderEngine_Blizzcon2017"),
+    "DUNGEON_FINDER_ENGINE_TIERED": ("DUNGEONFINDER", "X1_DungeonFinderEngine_GreaterRift"),
     # SpellEffect.cpp spawns the wall as an actor; ActorCommonCollision
     # compares against ActorCommonData::snoActor.
     "MONSTER_WALLER_MODEL": ("ACTOR", "MonsterAffix_Waller_Model"),
@@ -232,6 +233,23 @@ ROLE_ALIASES = {
     # WorldDefinition's blank environment and GfxShader's projected terrain
     # consume these typed default textures and shaders.
     "SUBOBJECT_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance"),
+    "SUBOBJECT_PROJECTED_LAYER_SHADERMAP": ("SHADERMAP", "Projected_Layer_PMA"),
+    "GEOMETRIC_SHAPES_NORMALMAP_TEXTURE": ("TEXTURE", "Geometric_Shapes_NM"),
+    "RACTOR_DEAD_IRRADIANCE_TEXTURE": ("TEXTURE", "Dead_Irradiance"),
+    "OPAQUE_BLACK_TEXTURE": ("TEXTURE", "Black"),
+    "OPAQUE_GRAY_TEXTURE": ("TEXTURE", "Gray"),
+    "DEFAULT_HERO_LOOKS_APPEARANCE": ("APPEARANCE", "Default_Character_Looks"),
+    "SCENE_SELECTED_SHADER": ("SHADER", "Scene_Edit_Selected"),
+    "POSTFX_DEBUG_SIM_COLORBLIND_SHADER": ("SHADER", "postfx colorblind sim"),
+    "POSTFX_DEBUG_DALTONIZE_COLORBLIND_SHADER": ("SHADER", "postfx colorblind daltonize"),
+    "POSTFX_FSAA_FXAA_AMD_SHADER": ("SHADER", "postfx fsaa amd fxaa"),
+    "POSTFX_VSM_CONSOLE_PPC_SHADER": ("SHADER", "vsm filter_con_ppc"),
+    "HORADRIC_CACHE_BONUS": ("ACTOR", "HoradricCacheBonusAct"),
+    "SEASON_CACHE": ("ACTOR", "SeasonCache"),
+    "HORADRIC_CACHE_GREATER": ("ACTOR", "GreaterHoradricCache"),
+    "CHALLENGE_RIFTS_REWARD_TREASURE_CLASS": ("TREASURECLASS", "ChallengeRiftRewardBag"),
+    "CHALLENGE_RIFTS_REWARD_BAG": ("ACTOR", "ChallengeRiftCache"),
+    "ZK_CUBE_INTRO_CONVERSATION": ("CONVERSATION", "p3_ZoltunKulle_Intro"),
     "SUBOBJECT_LIGHTMAP_TEXTURE": ("TEXTURE", "Default_Lightmap"),
     "SUBOBJECT_PMA_MASK_TEXTURE": ("TEXTURE", "Default_PMA_Mask"),
     "SUBOBJECT_PROJECTED_LAYER_SHADER": ("SHADER", "Projected_Layer_PMA"),
@@ -359,6 +377,20 @@ def localized_spellings(group, role):
 PRESENTATION_ROLE_NAMES = {
     "SOUND": {
         "ITEM_SOLD": "UI_Sell",
+        "SHRINE": "Object_Shrine_Activate",
+        "SKILL_POINT_SENT": "UI_Skill_PointSpent",
+        "BLIZZCON_GAMEOVER": "Blizzcon2014_GameOver",
+        "BLIZZCON_PLUSHIE": "Blizzcon2014_Plushie",
+        "BLIZZCON_POSTER": "Blizzcon2014_Poster",
+        "FIRESHIELD_HIT": "Skill_FireShield_Hit",
+        "INTERACTION_CLOSE": "UI_Follower_Menu_Cancel",
+        "MYSTIC_CRAFT_SCROLL": "X1_UI_Panel_Mystic_CreateScroll",
+        "REFORGE_ITEM": "X1_UI_Panel_Mystic_Reforge",
+        "TRANSMOG_ITEM": "X1_UI_Panel_Mystic_Transmog",
+        "CONSOLE_MYSTIC_PROGRESS_BAR": "X1_Console_UI_Mystic_ProgressBar",
+        "CONSOLE_SHARD_VENDOR_PROGRESS_BAR": "X1_Console_UI_ShardMerchant_ProgressBar",
+        "CONSOLE_GAMESETTINGS_BACK": "X1_UI_Console_GameSettings_FocusBack",
+        "CONSOLE_GAMESETTINGS_SHOULDER": "X1_UI_Console_GameSettings_ShoulderButtons",
         "CHAT_MESSAGE": "UI_Chat_Whisper_Alert",
         "CHAT_INVITE": "UI_Chat_Invite_Alert",
         "QUESTS_OPEN": "UI_Panel_QuestsAndLore_Open",
@@ -427,6 +459,9 @@ PRESENTATION_ROLE_NAMES = {
     },
     "PARTICLE": {
         "HEAL": "G_Actor_Healed_Residue",
+        "TALKING": "NPC_IsTalking",
+        "HQ_HOT_COLD_COLD": "p2_HQ_HotCold_Buff_Cold",
+        "HQ_HOT_COLD_HOT": "p2_HQ_HotCold_Buff_Hot",
         "HEAL_MANA": "G_Actor_GainedMana",
         "REJUVE": "G_Actor_Rejuved",
         "WARP_IN_PORTAL": "G_Actor_UsedTownPortal",
@@ -449,6 +484,13 @@ PRESENTATION_ROLE_NAMES = {
     },
     "TEXTURE": {
         "LOADING_HOURGLASS": "2DUI_Bnet_LoadingHourglass",
+        "DUNGEON_ENTRANCE": "Marker_DungeonEntrance",
+        "DUNGEON_EXIT": "Marker_DungeonExit",
+        "CONFIRMATION_DLG_MIDDLE": "Confirmation_Middle",
+        "MARKER_EVENT_LOCATION": "MapIconMarkerEvent",
+        "MARKER_WAYPOINT_LOCATION": "MapIconMarkerWaypoint",
+        "MARKER_LEGENDARY_PING": "Marker_Legendary",
+        "MARKER_SET_ITEM_PING": "Marker_Set",
         "BANNER_PATTERN_ICONS": "2DUI_Banner_Patterns",
         "BANNER_SIGIL_ICONS": "2DUI_Banner_Sigils",
         "BANNER_SIGIL_ACCENT_ICONS": "2DUI_Banner_SigilAccents",
@@ -469,15 +511,58 @@ PRESENTATION_ROLE_NAMES = {
         "BOTTOM_BAR": "BottomBarUI",
         "BOTTOM_BAR_CLASSIC": "BottomBarUI_Classic",
         "BANNER_NAMEPLATE": "UI_Banner_Nameplate",
+        "BANNER_ARRIVAL_PROXY": "Banner_Arrival_ProxyActor",
+        "START_LOCATION": "Start_Location_0",
+        "EVENT": "EventMarker",
+        "CONDUCTOR": "ConductorProxyMaster",
+        "BELIAL_HUGE_FORM": "Belial_TrueForm",
+        "PORTAL_GREED": "p1_Greed_Portal",
+        "PORTAL_COW": "p2_TotallyNotACowLevel_Portal",
+        "DROP_POD_PROXY_WARNING": "CoreEliteDemon_DropPod_Warning",
+        "HOODEDNIGHTMARE_GATEWAY": "HoodedNightmare_GatewayToHell_Spawner",
+        "DEAD_HARDCORE_EFFECTS": "Dead_Hardcore_MrHardpoint",
+        "CONSOLE_AVENGER_PORTAL": "C2_Avenger_Portal",
+        "CONSOLE_AVENGER_MONSTER": "TerrorDemon_A_Avenger",
         "ADVENTURE_SYMBOL_ACTOR": "Adventure_Symbol_30x",
         "CORPSE_FOR_NECROMANCER": "p6_Necro_Corpse_Flesh",
     },
     "EFFECTGROUP": {
         "STUNNED": "Master_Stunned_FXSwitch",
+        "HITFLASH_DEFAULT": "G_HitFlash",
+        "HITFLASH_LOFI": "G_HitFlash_LoFi",
+        "CHARSELECT": "CharacterSelect_Highlight",
+        "CONSOLE_ARMORY_CURRENT_SELECTION": "Armory_CurrentSelection",
+        "CONSOLE_ARMORY_CURRENT_SELECTION_EQUIPPED": "Armory_EquippedArmorSet_AndSelected",
+        "CONSOLE_ARMORY_EQUIPPED_ARMOR_SET": "Armory_EquippedArmorSet",
+        "POWERED_IMPACT_MANA_FLASH": "Wizard_PoweredImpact_ManaGlobeFlash",
+        "CLONED": "ClonedDefault",
+        "STEALTHED": "G_Stealthed",
+        "THORNS": "G_Thorns",
+        "WEAKENED": "G_Weakened",
+        "LIGHTNING_SPEED": "Wizard_LightningSpeed",
+        "STATIC_CHARGE": "Wizard_StaticCharge",
+        "INTENSIFY": "Wizard_Intensify",
+        "BEING_DRAGGED": "Player_Being_Dragged",
+        "BANNER_RING_OTHER_PLAYER": "Banner_Waypoint_FX",
+        "BANNER_RING_PARTY_GUIDE": "Banner_Waypoint_FX_PartyGuide",
+        "NIGHTSCREAMER_BUFF": "X1_NightScreamer_AllyBuff",
+        "ARMORSCAVENGER_PRE_BURROW": "X1_ArmorScavenger_BurrowIn",
+        "NORM_WEAPON_TRAIL_SWITCHER": "Weapon_Norm_Trail_Switcher",
+        "LEAPERANGEL_FIREBLADES_END": "X1_LeaperAngel_BladeGlow_End",
+        "UNIQUE_MONSTER_GENERIC_SUMMON_SPAWN": "X1_Unique_Monster_Generic_Summon_SpawnFX",
+        "CRAFTER_LEARN_RECIPE": "X1_Crafting_Learn_Recipe",
+        "DERVISH_WHIRLWIND": "DuneDervish_Whirlwind",
+        "TIERED_LOOT_RUN_ORB_FLIPPY_IN_AIR": "p1_Tiered_Rifts_Orb_FlippyInAir",
+        "CHALLENGE_RIFT_ORB_FLIPPY_IN_AIR": "Challenge_Rifts_Orb_B_FlippyInAir",
+        "CHALLENGE_RIFT_ORB_PICKUP_ATTRACTOR": "Challenge_Rifts_Orb_Attract",
         "BLIND": "Actor_IsBlinded",
         "FEARED": "Actor_IsFeared",
         "GHOST_WALLWALK": "Actor_IsWallWalking",
         "ACTOR_GAINED_ARCANUM": "G_Actor_GainedArcanePower",
+        "ACTOR_GAINED_HEALTH": "G_Actor_GainedHealth",
+        "ACTOR_GAINED_HATRED": "Player_GainedHatred",
+        "ACTOR_GAINED_DISCIPLINE": "Player_GainedDiscipline",
+        "ACTOR_GAINED_FAITH": "G_Actor_GainedFaith",
         "ACTOR_GAINED_MANA": "G_Actor_GainedMana",
         "ACTOR_GAINED_SPIRIT": "G_Actor_GainedSpirit",
         "ACTOR_GAINED_FURY": "Player_GainedFury",
@@ -490,6 +575,15 @@ PRESENTATION_ROLE_NAMES = {
     },
     "POWER": {
         "DEMON_DROPPOD": "CoreElite_DropPod",
+        "EASTER_EGG_WORLD": "Easter_Egg_World_Buff",
+        "ARCHON": "Wizard_Archon",
+        "INVISIBLE_DURING_BUFF": "InvisibileDuringBuff",
+        "DAMAGE_ATTRIBUTE_BUFF": "DamageAttribute",
+        "IGR_XP": "IGR_Buff_EXP",
+        "ARMORSCAVENGER_ARMOR_BUFF": "X1_ArmorScavenger_Buff",
+        "GOATMAN_COLD_SHIELD_BUFF": "Goatman_Cold_Shield",
+        "GOBLIN_USE_PORTAL": "TreasureGoblin_UsePortal",
+        "BOUNTY_SCROLL": "X1_Passive_BountyScroll",
         "OPERATE_PORTAL_WITH_ANIMATION": "GizmoOperatePortalWithAnimation",
         "SKELETON_SUMMON": "Summon_Skeleton",
         "SKELETON_SUMMON_ONSPAWN": "Summon_Skeleton_OnSpawn",
@@ -505,6 +599,10 @@ PRESENTATION_ROLE_NAMES = {
 
 def presentation_spellings(group, role):
     if group == "SOUND":
+        if paragon := re.fullmatch(r"CONSOLE_PARAGON_(ASSIGN_POINT|REMOVE_POINT|RESET_POINTS|ACCEPT_POINTS)", role):
+            cue = {"ASSIGN_POINT": "AddPoint", "REMOVE_POINT": "RemovePoint", "RESET_POINTS": "ResetPoints",
+                   "ACCEPT_POINTS": "SetPoints"}[paragon[1]]
+            return ["X1_Console_UI_ParagonPoint_" + cue]
         if action := re.fullmatch(r"COMBOBOX_(OPEN|CLOSE|SELECT)", role):
             return ["UI_Generic_Button_Dropdown_" + action[1]]
         if re.fullmatch(r"TABMENU(?:_OPEN|_CLOSE)?", role):
@@ -531,9 +629,21 @@ def presentation_spellings(group, role):
             failure = "_Fail" if gem[1] else ""
             return [f"X1_Tiered_Rifts_Gem_UI_Upgrade{failure}_FX_{gem[2]}"]
     if group == "EFFECTGROUP":
+        if indicator := re.fullmatch(r"PLAYER_([1-4])(_NUM)?", role):
+            return [f"Console_PlayerIndicator_P{indicator[1]}" if indicator[2]
+                    else f"Console_Player{indicator[1]}Indicator"]
+        if target := re.fullmatch(r"PLAYERTARGET_([1-4])", role):
+            return ["Console_PlayerTarget_P" + target[1]]
+        if target := re.fullmatch(r"TARGET_LOCKED_P([1-4])", role):
+            return ["Console_TargetLock_P" + target[1]]
+        if fanfare := re.fullmatch(r"(ACHIEVEMENT|REWARD)_FANFARE_(FRONT|BACK)", role):
+            cue = "Reward" if fanfare[1] == "REWARD" else "Toast"
+            return [f"Achievement_{cue}_{fanfare[2]}_UI"]
         if ceremony := re.fullmatch(r"AVENGER_CEREMONY_(0[1-4])", role):
             return ["X1_SoundGroup_Console_Avenger_Ceremony_" + ceremony[1]]
     if group == "ACTOR":
+        if meteor := re.fullmatch(r"MORLU_CASTER_METEOR_(PENDING|IMPACT|AFTERBURN)", role):
+            return ["MorluSpellcaster_Meteor_" + meteor[1]]
         if resource := re.fullmatch(r"CONSOLE_(ARCANUM|DISCIPLINE|FURY|HATE|MANA|SPIRIT|FAITH|ESSENCE)_BAR(_REVERSED)?", role):
             # UIConsoleHUD picks the resource by class, and a separate actor
             # for the reversed version. Honor both constraints; no cross-fill.
@@ -556,6 +666,7 @@ def presentation_spellings(group, role):
 # here. Preserve mode/difficulty wherever it is encoded in the slot.
 PROGRESSION_ROLE_NAMES = {
     "WORLD": {
+        "UTILITY_SERVER": "Utility_Server_World",
         "FLATWORLD": "Axe Flatworld",
         "GREED_REALM": "p1_TGoblin_Realm",
         "GREED_REALM_BOSS": "p1_TGoblin_Realm_BossRoom",
@@ -572,6 +683,12 @@ PROGRESSION_ROLE_NAMES = {
     "QUEST": {
         "DYNAMIC": "X1_OpenWorld_Quest",
         "WEEKLY_CHALLENGE": "p2_LR_WeeklyChallenge",
+    },
+    "ENCOUNTER": {
+        "DUNGEON_FINDER_BOSS": "X1_LR_Boss_All",
+    },
+    "SCRIPT": {
+        "CONDUCTOR_START_ON_ACTOR_SPAWNED": "GenericConductorStartOnActorSpawned",
     },
     "TIMEDEVENT": {
         "TIERED_RIFT_TIMER": "X1_LR_TieredRift_Timer",
@@ -590,6 +707,9 @@ PROGRESSION_ROLE_NAMES = {
     },
     "MONSTER": {
         "WRETCHED_QUEEN": "Unique_WretchedQueen",
+        "BELIAL": "Belial_True_Form",
+        "URZAEL": "X1_Urzael_Boss",
+        "ANNIVERSARY_DIABLO": "p43_D1_Boss_Diablo",
     },
     "ACTOR": {
         "STASH": "Player_Shared_Stash",
@@ -597,6 +717,12 @@ PROGRESSION_ROLE_NAMES = {
         "JEWELER": "PT_Jeweler",
         "MYSTIC": "PT_Mystic",
         "FROZEN_PULSE": "X1_MonsterAffix_FrozenPulse_Monster",
+        # Each PS4 A1-A4 Keywarden boss definition's typed snoActor reference
+        # points at the corresponding ordinary act archetype's unique variant.
+        "KEY_WARDEN_A1": "GoatMutant_Ranged_A_Unique_Uber",
+        "KEY_WARDEN_A2": "DuneDervish_B_Unique_Uber",
+        "KEY_WARDEN_A3": "MorluSpellcaster_A_Unique_Uber",
+        "KEY_WARDEN_A4": "TerrorDemon_A_Unique_Uber",
     },
 }
 
@@ -604,6 +730,8 @@ PROGRESSION_ROLE_NAMES = {
 def progression_spellings(group, role):
     if group == "QUEST" and (bounty := re.fullmatch(r"(?:BOUNTY_TURNIN_A([1-5])|A([1-5])_BOUNTY_TURNIN)", role)):
         return ["X1_AdventureMode_BountyTurnIn_A" + (bounty[1] or bounty[2])]
+    if group == "CONVERSATION" and (bounty_conv := re.fullmatch(r"A([1-5])_BOUNTY_TURNIN", role)):
+        return ["X1_AdventureMode_BountyTurnIn_A" + bounty_conv[1]]
     if group == "TREASURECLASS":
         if boost := re.fullmatch(r"CATCHUP_BOOST_([1-9]|1[0-6])", role):
             return [f"X1_CatchupDrop{int(boost[1]):02}"]
@@ -646,10 +774,21 @@ def group_and_spellings(key, groups):
         # SQuests Rifts use an identically named world and level area per floor;
         # keeping the resource kind prevents swapping the two IDs.
         return rift[1] + "_SNO", ["X1_LR_Level_" + rift[2]]
-    if window := re.fullmatch(r"TILEDWINDOW_(DEFAULT|SKILLTOOLTIP)_BORDER(?:_(LEFT|TOP|RIGHT|BOTTOM))?", key):
-        # UIWindowControl's FrameCorner and Frame2Corner sets respectively.
-        prefix = "TiledWindow2" if window[1] == "SKILLTOOLTIP" else "TiledWindow"
-        return "TEXTURE_SNO", [prefix + "_Border" + (window[2] or "")]
+    if window := re.fullmatch(
+            r"TILEDWINDOW_(DEFAULT|SKILLTOOLTIP|TEXTTOOLTIP|CHATBALLOON)_BORDER(?:_(LEFT|TOP|RIGHT|BOTTOM))?", key):
+        # UIWindowControl's FrameCorner, Frame2Corner, TextWindowCorner, and
+        # ChatBlackCorner draw sets are distinct. Bind only their own edges.
+        prefix = {"DEFAULT": "TiledWindow_Border", "SKILLTOOLTIP": "TiledWindow2_Border",
+                  "TEXTTOOLTIP": "TextWindow_Frame", "CHATBALLOON": "ChatBlackBorder"}[window[1]]
+        return "TEXTURE_SNO", [prefix + (window[2] or "")]
+    if player := re.fullmatch(r"EFFECTGROUP_PLAYER_([1-4])_NUM_TEXT", key):
+        # ApplyTextLocale replaces these through gptGroupDefTexture, despite
+        # the EFFECTGROUP prefix in the slot enum.
+        return "TEXTURE_SNO", ["Console_PlayerIndicator_P" + player[1]]
+    if world := re.fullmatch(r"UBER_BOSS_WORLD_0([1-3])", key):
+        return "WORLD_SNO", ["Uber_BossWorld" + world[1]]
+    if vsm := re.fullmatch(r"POSTFX_VSM_(HORIZONTAL|VERTICAL)(_CONSOLE)?_SHADER", key):
+        return "SHADER_SNO", ["vsm filter " + vsm[1] + ("_con" if vsm[2] else "")]
     if edit := re.fullmatch(r"TILEDEDITBOX_DEFAULT_(BKGRND|BORDER|CORNER)", key):
         return "TEXTURE_SNO", ["TiledEditBox_" + edit[1]]
     if marker := re.fullmatch(r"TEXURE_MARKER_(EVENT|WAYPOINT)_ICON", key):
@@ -713,6 +852,8 @@ def group_and_spellings(key, groups):
     candidates = [base, key, *progression_spellings(group, base),
                   *localized_spellings(group, base), *presentation_spellings(group, base)]
     if g == "SHADER_SNO":
+        if base == "FULLSCREEN_DISTORTION":
+            candidates.append("Particle_Fullscreen_Distortion")
         if base == "SPRITE_DEFAULT":
             # Sprite.cpp consumes this role for un-overridden 2D sprites. On a
             # catalog with no default, prefer the regular alpha sprite shader,
@@ -759,7 +900,11 @@ def group_and_spellings(key, groups):
         if twinkle := re.fullmatch(r"TWINKLE_(NORMAL|MAGIC|RARE|LEGENDARY|QUEST|GOLD|RUNE)", base):
             kind = {"NORMAL": "Norm", "LEGENDARY": "Legend"}.get(twinkle[1], twinkle[1])
             candidates.append(f"Master_ItemFlippy_{kind}_Switch")
+    if g == "MUSIC_SNO" and base == "CREDITS":
+        candidates.append("Music_D3_Credits")
     if g == "TUTORIAL_SNO":
+        if base == "X1_ELECTIVE_MODE":
+            candidates.append("ElectiveMode_X1")
         if base.startswith("CONSOLE_CUBE_"):
             candidates.append("KCube_" + base[13:] + "_Console")
         elif base.startswith("CUBE_"):

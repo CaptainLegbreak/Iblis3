@@ -116,6 +116,25 @@ class DirectoryTests(unittest.TestCase):
                          ["X1_CatchupDrop09"])
         self.assertEqual(sno.progression_spellings("TREASURECLASS", "CATCHUP_BOOST_17"), [])
 
+    def test_party_badges_same_basename_remain_typed(self):
+        groups = {1: "EFFECTGROUP_SNO", 2: "TEXTURE_SNO", 3: "SHADER_SNO", 4: "SHADERMAP_SNO"}
+        badges = sno.Catalog([(1, "Console_Player2Indicator"), (1, "Console_PlayerIndicator_P2"),
+                              (2, "Console_PlayerIndicator_P2"), (1, "Console_TargetLock_P3")], groups)
+        for key, group, name in [
+            ("EFFECTGROUP_PLAYER_2", "EFFECTGROUP_SNO", "Console_Player2Indicator"),
+            ("EFFECTGROUP_PLAYER_2_NUM", "EFFECTGROUP_SNO", "Console_PlayerIndicator_P2"),
+            ("EFFECTGROUP_PLAYER_2_NUM_TEXT", "TEXTURE_SNO", "Console_PlayerIndicator_P2"),
+            ("EFFECTGROUP_PLAYER_1_NUM_TEXT", "TEXTURE_SNO", None),
+            ("EFFECT_GROUP_TARGET_LOCKED_P3", "EFFECTGROUP_SNO", "Console_TargetLock_P3"),
+        ]:
+            with self.subTest(role=key):
+                actual_group, spellings = sno.group_and_spellings(key, groups)
+                self.assertEqual(actual_group, group)
+                self.assertEqual(badges.match(group, spellings)[0], name)
+        for key, group in [("SUBOBJECT_PROJECTED_LAYER_SHADER", "SHADER_SNO"),
+                           ("SUBOBJECT_PROJECTED_LAYER_SHADERMAP", "SHADERMAP_SNO")]:
+            self.assertEqual(sno.group_and_spellings(key, groups), (group, ["Projected_Layer_PMA"]))
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")
