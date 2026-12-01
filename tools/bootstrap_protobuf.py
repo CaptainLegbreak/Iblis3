@@ -339,6 +339,8 @@ def main(argv=None) -> int:
     ap.add_argument('--check', action='store_true', help='report differences, write nothing')
     ap.add_argument('--names', metavar='CSV', help='write the proven functions.csv renames, generate nothing')
     args = ap.parse_args(argv)
+    if (ROOT / "src/X/Common/generated-game-data/.desktop-v1").exists():
+        ap.error("this worktree has desktop v1 bindings; use a separate worktree for the Switch bootstrap")
     if args.names:
         rows = prove_names(args.version)
         with open(args.names, 'w', newline='') as fh:
