@@ -73,6 +73,13 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
         self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
 
+    def test_siegebreaker_clone_uses_an_actor_not_a_monster(self):
+        groups = {1: "ACTOR_SNO", 2: "MONSTER_SNO"}
+        group, candidates = sno.group_and_spellings("MONSTER_WIZARD_MIRROR_IMAGE", groups)
+        self.assertEqual("ACTOR_SNO", group)
+        self.assertIsNone(sno.Catalog([(2, candidates[0])], groups).match(group, candidates)[0])
+        self.assertEqual(candidates[0], sno.Catalog([(1, candidates[0])], groups).match(group, candidates)[0])
+
     def test_item_powers_and_first_kill_monsters_are_not_generic_assets(self):
         self.assertEqual(sno.presentation_spellings("POWER", "HELLFIRE_AMULET_HEAVENLY_STRENGTH"),
                          ["ItemPassive_Unique_Ring_789_x1"])
@@ -112,18 +119,18 @@ class DirectoryTests(unittest.TestCase):
                         "ACTOR_CINEMATIC_MODEL_FINAL", "POWERS_DUNGEONFINDER_BUFF",
                         "TUTORIAL_ALT_LEVEL_ADVANCEMENT", "STRINGLIST_BNET_REWARDS",
                         "TEXTURE_NECRO_REVIVE_BILE_CRAWLER_CHINA",
-                        "EFFECT_GROUP_INTERACT_ICON_LEFT"):
+                        "EFFECT_GROUP_INTERACT_ICON_LEFT", "EFFECT_GROUP_INTERACT_ICON_NEUTRAL",
+                        "POWERS_PVP_ROUNDEND_BUFF", "WORLD_MARKERSET_TOOL", "SCRIPT_BOOST"):
             with self.subTest(pc_slot=pc_slot):
                 self.assertIsNotNone(sno.exclusion(pc_slot))
         for keep in ("PARTICLE_CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B_CONSOLE",
                      "STRINGLIST_LOADSCREEN_TIPS_CONSOLE_MAX_LEVEL",
                      "STRINGLIST_LOADSCREEN_TIPS_PVP", "OBSERVER_WHATSNEW_PET",
-                     "TEXTURE_WAYPOINT_CURSOR", "POWERS_PVP_ROUNDEND_BUFF",
-                     "SOUND_PVP_DUEL", "WORLD_MARKERSET_TOOL", "SCRIPT_BOOST",
+                     "TEXTURE_WAYPOINT_CURSOR", "SOUND_PVP_DUEL",
                      "ACTOR_HEALTH_GLYPH", "SHADER_DEBUG_GFX_PROG",
                      "POWERS_BANNER_DROP_PVP", "WORLD_BRAWLING",
                      "TUTORIAL_HEARTH_UNLOCKED", "EFFECT_GROUP_INTERACT_ICON",
-                     "EFFECT_GROUP_INTERACT_ICON_NEUTRAL", "APPEARANCE_NECRO_REVIVE_BILE_CRAWLER"):
+                     "APPEARANCE_NECRO_REVIVE_BILE_CRAWLER"):
             with self.subTest(keep=keep):
                 self.assertIsNone(sno.exclusion(keep))
 
@@ -347,6 +354,21 @@ NUM_GLOBAL_SNOS = 6"""
         self.assertIn("0 unresolved", complete)
         substituted = sno.generate(self.root, toc({**self.groups, 5: ["Sprite_Transparent"]}))
         self.assertIn("Desktop substitute: standard transparent sprite shader", substituted)
+
+    def test_optional_absence_is_not_a_blanket_pass(self):
+        extra = 'GLOBALSNO_EFFECTGROUP_VACUUM_PICKUP = 6, // group 3 "Vacuum Pickup"'
+        put(self.root, "src/X/Common/GlobalSNO.h",
+            self.slot_rows.replace("NUM_GLOBAL_SNOS = 6", extra + "\nNUM_GLOBAL_SNOS = 7"))
+        entries = {**self.groups, 5: ["Sprite_Default"]}
+        output = sno.generate(self.root, toc(entries))
+        self.assertIn("0 unresolved", output)
+        self.assertIn("1 optional omission", output)
+        self.assertIn("GLOBALSNO_EFFECTGROUP_VACUUM_PICKUP: optional omission", output)
+        output = sno.generate(self.root, toc({**entries, 3: ["Soft Light", "vacuum_pickup"]}))
+        self.assertIn("0 optional omissions", output)
+        self.assertIn('GLOBALSNO_EFFECTGROUP_VACUUM_PICKUP, EFFECTGROUP_SNO, "vacuum_pickup"', output)
+        with self.assertRaisesRegex(sno.IncompleteSNO, "1 ambiguous"):
+            sno.generate(self.root, toc({**entries, 3: ["vacuum_pickup", "vacuum-pickup"]}))
 
     @unittest.skipUnless(shutil.which("c++"), "requires C++ compiler")
     def test_generated_calls_execute_with_two_console_masks_and_dense_extras(self):

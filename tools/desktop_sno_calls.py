@@ -200,6 +200,13 @@ ROLE_ALIASES = {
     "MARKER_ACTOR_PARTICLE": ("ACTOR", "Particle_emitter"),
     "MONSTER_FALLEN_GRUNT": ("ACTOR", "FallenGrunt_A"),
     "MONSTER_POWER_PROXY_SEEKER": ("ACTOR", "Power_Proxy_Seeker"),
+    # Siegebreaker's grab immediately swaps the summoned Mirror Image for
+    # the victim's actor/model. PS4 lacks the neutral prototype; start with
+    # the regular male Mirror Image Actor, never the same-named Monster.
+    "MONSTER_WIZARD_MIRROR_IMAGE": ("ACTOR", "Wizard_MirrorImage_Male"),
+    "MONSTER_TRIUNE_SUMMONER_CLONE": ("ACTOR", "TriuneSummonerClone"),
+    "MONSTER_ZOMBIE_GHOULSPAWN": ("ACTOR", "Zombie_GhoulSpawn"),
+    "EFFECTGROUP_REINCARNATION_BUFF": ("PARTICLE", "master_enhancedDamage_fxSwitch"),
     "HORADRIC_CACHE": ("ACTOR", "HoradricCacheA1"),
     # Typed UI roles whose labels do not match the underlying asset family.
     "MUSIC_RETRO": ("MUSIC", "Music_P43_Tristram_Ext_01"),
@@ -1233,13 +1240,15 @@ def exclusion(symbol):
     if re.fullmatch(r"OBSERVER_WHATSNEW_(?:SMALL|MEDIUM_01|MEDIUM_02|BIG|NIGHTMARE|GHOST)_PET", symbol):
         return "PC What's New observer; keep the console pet observer"
     # Developer graphics tests and editor-only views have no assets in the
-    # offline play profile. Preserve the marker worlds compared in live code.
+    # offline play profile. Recomp guards invalid marker-tool identity checks.
     diagnostics = {
         "LIGHTMAP_MIPMAP_DEBUG_SHADER", "SCENE_DEBUG_SHADOWABLE_SHADER",
         "SUBOBJECT_DEBUG_PROJECTED_LAYER_SHADER", "SUBOBJECT_DEBUG_DEPTH_PMA_SHADER",
         "MINIMAP_DEBUG_SHADERMAP", "GB_HELPCODES", "OBSERVER_EDITMODE_DEFAULT",
         "LEVEL_AREA_SCENE_EDIT_TOOL", "WORLD_SCENE_EDIT_TOOL", "SCENE_MARKERSET_TOOL",
         "WORLD_LIGHTMAPPER_PLACEHOLDER", "WORLD_FLATWORLD_SETDUNGEONS",
+        "WORLD_HOLODECK", "WORLD_MARKERSET_TOOL", "ACT_TEST", "SCRIPT_BOOST",
+        "MARKER_ACTOR_LIGHT", "MARKER_ACTOR_SOUND", "MARKER_ACTOR_SCENE", "MARKER_ACTOR_GIZMOLOC",
         "HOLODECK_LIGHT", "HOLODECK_TEXTURE", "HOLODECK_SHADER", "HOLODECK_PARTICLE_HARDPOINT",
     }
     if (symbol in diagnostics
@@ -1266,6 +1275,9 @@ def exclusion(symbol):
     if re.fullmatch(r"WORLD_PVP_(?:CAOUT_ARENA_01|CRYPT_ARENA_01|KEEP_ARENA|MAZE_ARENA_01|"
                     r"NEPH_ARENA|SEWERS_ARENA)|SCRIPT_PVPARENA|WORLD_PVPARENA", symbol):
         return "legacy PC arena map or script, not the console brawling world"
+    if re.fullmatch(r"PARTICLE_PVP_XP_PICKUP|POWERS_PVP_(?:SKIRMISH_BUFF|ROUNDEND_BUFF|BUFF|LEVEL_EQUALIZER_BUFF)|"
+                    r"EFFECT_GROUP_POWERUP_(?:ATTACK_SPEED|INVULNERABILITY|STEALTH)", symbol):
+        return "legacy arena team score or match buff; not the console duel path"
     # Archive packing uses these only to route two desktop-PC menu worlds.
     if symbol in {"WORLD_START_MENU_WORLD", "WORLD_LOAD_PLAYER_WORLD"}:
         return "PC menu world, only used to partition original archive output"
@@ -1288,9 +1300,42 @@ def exclusion(symbol):
     if re.fullmatch(r"(?:APPEARANCE_NECRO_REVIVE_BILE_CRAWLER|TEXTURE_NECRO_REVIVE_"
                     r"(?:TENTACLE_HORSE|TENTACLE_BEAR|BILE_CRAWLER|BEAST|WESTMARCH_HOUND))_CHINA", symbol):
         return "PC regional cosmetic slots; console uses its separately registered appearances"
-    if symbol in {"EFFECT_GROUP_INTERACT_ICON_LEFT", "EFFECT_GROUP_INTERACT_ICON_RIGHT"}:
-        return "unused Switch-specific positional prompts; primary and alternate PS4 effects are separate"
+    if symbol in {"EFFECT_GROUP_INTERACT_ICON_LEFT", "EFFECT_GROUP_INTERACT_ICON_RIGHT",
+                  "EFFECT_GROUP_INTERACT_ICON_NEUTRAL"}:
+        return "Switch-only prompt; the desktop overlay selects the PS4 Cross for PlayStation input"
     return None
+
+
+# These named roles may be empty without losing their underlying gameplay.
+# This only applies to a definite catalog miss, not ambiguity or an untyped
+# slot. If a typed match is present, register it normally.
+OPTIONAL_ABSENCE = {
+    "EFFECTGROUP_FALLEN_RESURRECTION": "ragdoll still expires; no disintegration effect",
+    "ACTOR_PLAYER_CLICKED": "the click is handled before optional visual feedback",
+    "SOUND_COOP_LOOT_LEFT": "co-op loot animation still plays without the left whoosh",
+    "SOUND_COOP_LOOT_RIGHT": "co-op loot animation still plays without the right whoosh",
+    "EFFECTGROUP_VACUUM_PICKUP": "vacuum still collects items without the burst",
+    "EFFECTGROUP_VACUUM_PICKUP_ATTRACTOR": "vacuum still collects items without the motion cue",
+    # The generic community event Power applies these feature attributes
+    # through CommunityBuffs. Do not alias a dedicated buff to that Power:
+    # independent buff teardown must not remove unrelated seasonal effects.
+    "UNK_1558": "Kanai power assignment uses the existing community attribute buff",
+    "UNK_1561": "fourth Kanai slot uses the existing community attribute buff",
+    "EFFECTGROUP_POISON_AURA": "no fixed-slot consumer in the desktop path",
+    "EFFECTGROUP_GHOSTLY": "Ghostly behavior uses its own attributes; no fixed-slot consumer",
+    "EFFECTGROUP_REINCARNATION_BUFF": "no fixed-slot consumer in the desktop path",
+    "EFFECTGROUP_STASH_UPGRADE": "no fixed-slot consumer in the desktop path",
+    "EFFECT_GROUP_HERO_RING": "no fixed-slot consumer in the desktop path; player badges are separate",
+    "TEXTURE_BLOODSHARD_CAP_INCREASED_ICON": "console uses its Bloodshard Reward dialog instead",
+    "STRINGLIST_ACHIEVEMENTS_BETA": "no fixed-slot consumer in the desktop path",
+    "STRINGLIST_ACTS": "no fixed-slot consumer; console act names are looked up separately",
+    "POWERS_BOGBLIGHT_PUSTULE_SPAWN_PASSIVE": "old test power with no fixed-slot consumer",
+    # Audited the PS4 2.7.7 power dispatch and Actor proxy tags. Do not
+    # stand in for these with other damage types or summon variants.
+    "POWERS_ON_DEATH_HOLY": "absent holy proxy power; normal Holy death visuals use the damage-type path",
+    "MONSTER_TRIUNE_SUMMONER_CLONE": "PS4 standard Triune monsters summon their own typed actor variants",
+    "MONSTER_ZOMBIE_GHOULSPAWN": "PS4 has no Power contact dispatch for the legacy zombie summon (crawler and vomit are separate)",
+}
 
 
 def policy(symbol, group):
@@ -1330,6 +1375,7 @@ class Result:
     registered: int
     excluded: int
     extras: int
+    optional_omissions: int
 
     def checked(self, allow_partial):
         if not allow_partial and (self.missing or self.critical_missing):
@@ -1338,7 +1384,8 @@ class Result:
                                                          ("no typed spelling", "unmapped"),
                                                          ("ambiguous", "ambiguous")))
             raise IncompleteSNO(f"desktop SNO registration incomplete: {self.registered} resolved; "
-                                f"{self.excluded} excluded; {len(self.missing)} unresolved ({breakdown}); "
+                                f"{self.excluded} excluded; {self.optional_omissions} optional omissions; "
+                                f"{len(self.missing)} unresolved ({breakdown}); "
                                 f"unresolved smoke floor: {', '.join(self.critical_missing) or 'none'}; "
                                 "request a preview for details")
         return self.include
@@ -1347,7 +1394,7 @@ class Result:
 def build(root, catalog, origin):
     slots = read_slots((root / "src/X/Common/GlobalSNO.h").read_text())
     out, used, missing, critical_missing = [], set(), {}, []
-    registered = excluded = 0
+    registered = excluded = optional_omissions = 0
     for slot in slots:
         key = slot.symbol[len("GLOBALSNO_"):]
         if slot.hint_name is not None:
@@ -1361,6 +1408,10 @@ def build(root, catalog, origin):
         name, reason = (catalog.match(g, candidates, allow_version=slot.hint_name is None)
                         if g else (None, "no typed spelling"))
         if name is None:
+            if reason == "absent" and key not in CRITICAL and key in OPTIONAL_ABSENCE:
+                optional_omissions += 1
+                out.append(f"    // {slot.symbol}: optional omission ({OPTIONAL_ABSENCE[key]}); remains SNO_NONE.")
+                continue
             missing[slot.symbol] = reason
             if key in CRITICAL or re.fullmatch(r"ACTOR_(?:STARTUP|FRONTEND)_\w+_(?:MALE|FEMALE)", key):
                 critical_missing.append(slot.symbol)
@@ -1368,6 +1419,8 @@ def build(root, catalog, origin):
             continue
         if key == "SHADER_SPRITE_DEFAULT" and normal(name) == "spritetransparent":
             out.append("    // Desktop substitute: standard transparent sprite shader for the default 2D draw.")
+        if key == "MONSTER_WIZARD_MIRROR_IMAGE":
+            out.append("    // Desktop substitute: PS4 Mirror Image actor for the grab's temporary clone.")
         if key == "TEXTURE_BANNER_NAMEPLATE_PATTERN":
             out.append("    // Desktop substitute: PS4's blank banner pattern for nameplates.")
         if key == "TEXTURE_FONTICONS_CONSOLE" and normal(name) == "2duifonticonsps4":
@@ -1386,9 +1439,9 @@ def build(root, catalog, origin):
         extras += 1
         out.append(f"    if (sLookupSNO({PLATFORMS}, BUCKET_MAIN, nExtrasIndex, {group}, {cpp_string(path)}, {NO_TRAVERSE})) ++nExtrasIndex;")
     header = [f"// Desktop source: {origin}; {registered}/{len(slots)} fixed slots, {excluded} excluded,",
-              f"// {len(missing)} unresolved, {extras} typed extras. Not a retail registration list.",
+              f"// {len(missing)} unresolved, {extras} typed extras, {optional_omissions} optional omissions. Not a retail registration list.",
               "// Missing smoke-floor slots: " + (", ".join(critical_missing) or "none") + "."]
-    return Result("\n".join(header + out) + "\n", missing, critical_missing, registered, excluded, extras)
+    return Result("\n".join(header + out) + "\n", missing, critical_missing, registered, excluded, extras, optional_omissions)
 
 
 def generate(repo_root: Path, core_toc: bytes, *, allow_partial=False) -> str:
