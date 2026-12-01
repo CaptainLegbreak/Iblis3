@@ -109,7 +109,10 @@ class DirectoryTests(unittest.TestCase):
                         "OBSERVER_STORE_GRID_TALL_HERO", "OBSERVER_WHATSNEW_SMALL_PET",
                         "SOUND_PVP_CALLOUT_KILLSTREAK", "SHADER_DEBUG_ENVMAP",
                         "SCRIPT_PERFTESTBETA", "STRINGLIST_PLATINUM_GENERAL",
-                        "ACTOR_CINEMATIC_MODEL_FINAL", "POWERS_DUNGEONFINDER_BUFF"):
+                        "ACTOR_CINEMATIC_MODEL_FINAL", "POWERS_DUNGEONFINDER_BUFF",
+                        "TUTORIAL_ALT_LEVEL_ADVANCEMENT", "STRINGLIST_BNET_REWARDS",
+                        "TEXTURE_NECRO_REVIVE_BILE_CRAWLER_CHINA",
+                        "EFFECT_GROUP_INTERACT_ICON_LEFT"):
             with self.subTest(pc_slot=pc_slot):
                 self.assertIsNotNone(sno.exclusion(pc_slot))
         for keep in ("PARTICLE_CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B_CONSOLE",
@@ -118,7 +121,9 @@ class DirectoryTests(unittest.TestCase):
                      "TEXTURE_WAYPOINT_CURSOR", "POWERS_PVP_ROUNDEND_BUFF",
                      "SOUND_PVP_DUEL", "WORLD_MARKERSET_TOOL", "SCRIPT_BOOST",
                      "ACTOR_HEALTH_GLYPH", "SHADER_DEBUG_GFX_PROG",
-                     "POWERS_BANNER_DROP_PVP", "WORLD_BRAWLING"):
+                     "POWERS_BANNER_DROP_PVP", "WORLD_BRAWLING",
+                     "TUTORIAL_HEARTH_UNLOCKED", "EFFECT_GROUP_INTERACT_ICON",
+                     "EFFECT_GROUP_INTERACT_ICON_NEUTRAL", "APPEARANCE_NECRO_REVIVE_BILE_CRAWLER"):
             with self.subTest(keep=keep):
                 self.assertIsNone(sno.exclusion(keep))
 

@@ -1277,6 +1277,19 @@ def exclusion(symbol):
         return "reserved slot with no registration in the console code"
     if symbol == "POWERS_DUNGEONFINDER_BUFF":
         return "unregistered legacy power; Rift teardown only compares it to active buff IDs"
+    # Fixed slots of the PC Battle.net screens. StringListFetch still resolves
+    # any supplied named strings directly; this does not disable localization.
+    if re.fullmatch(r"STRINGLIST_(?:BNET_(?:ERRORS|GUILD|INGAMEMENU|CHAT|REWARDS)|CREDITS_2017)", symbol):
+        return "PC Battle.net interface or credits list, no console fixed-slot consumer"
+    if symbol in {"UNK_1134", "UNK_1135"}:
+        return "PC Season Journey display camera, separate from the console cameras"
+    if symbol in {"TUTORIAL_COOP_GAME", "TUTORIAL_ALT_LEVEL_ADVANCEMENT"}:
+        return "PC tutorial fixed slot; console tutorials enumerate their own metadata"
+    if re.fullmatch(r"(?:APPEARANCE_NECRO_REVIVE_BILE_CRAWLER|TEXTURE_NECRO_REVIVE_"
+                    r"(?:TENTACLE_HORSE|TENTACLE_BEAR|BILE_CRAWLER|BEAST|WESTMARCH_HOUND))_CHINA", symbol):
+        return "PC regional cosmetic slots; console uses its separately registered appearances"
+    if symbol in {"EFFECT_GROUP_INTERACT_ICON_LEFT", "EFFECT_GROUP_INTERACT_ICON_RIGHT"}:
+        return "unused Switch-specific positional prompts; primary and alternate PS4 effects are separate"
     return None
 
 
