@@ -59,6 +59,20 @@ class DirectoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sno.Catalog([(1, unsafe)], groups)
 
+    def test_console_roles_and_types(self):
+        groups = {1: "SOUND_SNO", 2: "WORLD_SNO", 3: "LEVELAREA_SNO", 4: "TEXTURE_SNO"}
+        self.assertEqual(sno.group_and_spellings("WORLD_DUNGEON_FINDER_LEVEL_02", groups),
+                         ("WORLD_SNO", ["X1_LR_Level_02"]))
+        self.assertEqual(sno.group_and_spellings("LEVELAREA_DUNGEON_FINDER_LEVEL_02", groups),
+                         ("LEVELAREA_SNO", ["X1_LR_Level_02"]))
+        self.assertEqual(sno.group_and_spellings("TILEDWINDOW_SKILLTOOLTIP_BORDER_LEFT", groups),
+                         ("TEXTURE_SNO", ["TiledWindow2_BorderLEFT"]))
+        self.assertEqual(sno.group_and_spellings("SOUND_PANEL_GENERIC_OPEN", groups)[1][0],
+                         "UI_Console_PANEL_GENERIC_OPEN")
+        self.assertIsNone(sno.exclusion("SOUND_MENU_SELECT"))
+        self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
+        self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")
@@ -100,7 +114,7 @@ NUM_GLOBAL_SNOS = 6"""
 
     def test_desktop_rules_and_gates(self):
         data = toc(self.groups)
-        with self.assertRaisesRegex(sno.IncompleteSNO, "SPRITE_DEFAULT"):
+        with self.assertRaisesRegex(sno.IncompleteSNO, "1 not in input under known spellings.*SPRITE_DEFAULT"):
             sno.generate(self.root, data)
         output = sno.generate(self.root, data, allow_partial=True)
         self.assertIn("4/6 fixed slots, 1 excluded", output)

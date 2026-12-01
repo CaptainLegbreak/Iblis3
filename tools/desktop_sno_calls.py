@@ -163,7 +163,8 @@ GROUP_TOKENS = {
     "TEXURE": "TEXTURE", "POWERS": "POWER", "GB": "GAMEBALANCE",
     "ANIM2D": "ANIMATION2D", "DUNGEON_FINDER_ENGINE": "DUNGEONFINDER",
 }
-# Small authored aliases for desktop boot. The names describe the role, never a SNO ID.
+# Authored roles for desktop boot and ordinary play. Each name must also appear
+# in its typed group in the input; a role is never a registration by numeric ID.
 ROLE_ALIASES = {
     "GLOBALS": ("GLOBAL", "globals"),
     "GB_EXPERIENCE": ("GAMEBALANCE", "ExperienceTable"),
@@ -179,13 +180,75 @@ ROLE_ALIASES = {
     "OBSERVER_CONSOLE_RETRO": ("OBSERVER", "ConsoleObserverRetro"),
     "CONSOLE_EVADE": ("POWER", "ConsoleEvade"),
     "CONSOLE_WARP": ("POWER", "ConsoleWarp"),
+    # Client StringListFetch callers use decorated H2OLayout: and Errors:
+    # labels for the same UI and game-error families as these global slots.
+    "STRINGLIST_UILAYOUT": ("STRINGLIST", "H2OLayout"),
+    "STRINGLIST_GAME_ERRORS": ("STRINGLIST", "Errors"),
+    "STRINGLIST_ITEM_TYPES": ("STRINGLIST", "ItemTypeNames"),
+    "STRINGLIST_LEVEL_AREAS": ("STRINGLIST", "LevelAreaNames"),
+    "STRINGLIST_MONSTER_AFFIXES": ("STRINGLIST", "MonsterAffixNames"),
+    "STRINGLIST_BUFFS": ("STRINGLIST", "BuffTooltips"),
+    "BOSS_STRINGLIST": ("STRINGLIST", "Boss_Strings"),
+    "QUEST_DUNGEONFINDER": ("QUEST", "x1_LR_DungeonFinder"),
+    # Representative console cues for distinct interaction roles. Do not
+    # substitute the PC panel effects when the desktop has a console cue.
+    "SOUND_SELECT_GENERIC": ("SOUND", "UI_Console_Generic_Select"),
+    "SOUND_CLICK_GENERIC": ("SOUND", "UI_Console_ButtonClick_Generic"),
+    "SOUND_GENERIC_FOCUS_SWITCH": ("SOUND", "UI_Console_Mouseover"),
+    "SOUND_GENERIC_MENU_CLICK": ("SOUND", "UI_Console_Mainmenu_Click"),
+    "SOUND_SKILLS_SELECT_SLOT": ("SOUND", "UI_Console_Skill_TypeSelect"),
+    "SOUND_FOCUS_BACK": ("SOUND", "UI_Console_FocusBack"),
+    "SOUND_PICKUP": ("SOUND", "UI_Pickup_Generic"),
+    "SOUND_SALVAGE_OPERATE": ("SOUND", "UI_Salvage"),
+    "SOUND_ACHIEVEMENT_FANFARE": ("SOUND", "UI_AchieveFanfare"),
+    "SOUND_CRAFT": ("SOUND", "UI_Panel_Crafting_CraftItem"),
+    "SOUND_TRAIN": ("SOUND", "UI_Panel_Crafting_Train"),
+    "SOUND_ITEM_COMPLETE": ("SOUND", "UI_Panel_Crafting_ItemComplete"),
+    "SOUND_LORE_LISTEN": ("SOUND", "UI_Panel_QuestsAndLore_Journal_Listen"),
+    "SOUND_LORE_STOP": ("SOUND", "UI_Panel_QuestsAndLore_Journal_Stop"),
+    "SOUND_TUTORIAL_PLAYED": ("SOUND", "UI_TutorialPopup"),
+    "SOUND_KEY_BOUND": ("SOUND", "UI_Key_Binded"),
+    "SOUND_STASH_BUY_SLOTS": ("SOUND", "UI_Stash_BuySlots"),
+    # Script/power data retain the Axe label even for built-in console interactions.
+    "POWERS_OPERATE_GIZMO": ("POWER", "Axe_Operate_Gizmo"),
+    "POWERS_OPERATE_NPC": ("POWER", "Axe_Operate_NPC"),
+    "POWERS_BARBARIAN_FURY": ("POWER", "Trait_Barbarian_Fury"),
+    "POWERS_ALT_LEVELUP": ("POWER", "G_LevelUp_AA"),
+    "POWERS_ANNIVERSARY_XPMF": ("POWER", "Anniversary_Buff_ExpMF"),
+    "POWERS_COMMUNITY_EVENT_XPMF": ("POWER", "Community_Event_Buff_ExpMF"),
+    "POWERS_INVULNERABLE_BUFF": ("POWER", "Generic_SetInvulnerable"),
+    "POWERS_CANNOT_BE_ADDED_TO_AI_TARGET_LIST_BUFF": ("POWER", "Generic_SetCannotBeAddedToAITargetList"),
+    "POWERS_TAKES_NO_DAMAGE_BUFF": ("POWER", "Generic_SetTakesNoDamage"),
+    "TEXTURE_TUTORIAL_MIDDLE": ("TEXTURE", "TutorialTooltip_Middle"),
+    "TEXURE_MARKER_DEST_ICON": ("TEXTURE", "MapIconMarkerDestination"),
+    "RACTOR_NEUTRAL_IRRADIANCE_TEXTURE": ("TEXTURE", "Neutral_Unlit_Irradiance"),
+    "RING_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance_RingHUD"),
+    "MINIMAP_SHADERMAP_MARKER": ("SHADERMAP", "Minimap_Marker"),
+    "MARKER_ACTOR_CAMERA": ("ACTOR", "MarkerLocation_Camera"),
+    "MARKER_ACTOR_CHEST": ("ACTOR", "MarkerLocation_BossChest"),
+    "EFFECTGROUP_QUEST_MOB": ("EFFECTGROUP", "Actor_QuestMob_Indicator"),
+    "EFFECT_GROUP_RESURRECTION": ("EFFECTGROUP", "Actor_Resurrection_Buff"),
+    "EFFECT_GROUP_LOW_HEALTH": ("EFFECTGROUP", "Actor_LowHealth"),
+    "TUTORIAL_FIRST_PASSIVE": ("TUTORIAL", "NewPassiveSlotAvailable"),
+    "TUTORIAL_FIRST_ACTIVE": ("TUTORIAL", "NewActiveSkillAvailable"),
+    "TUTORIAL_FIRST_ITEM": ("TUTORIAL", "NewItem"),
+    "TUTORIAL_FIRST_MAGIC_ITEM": ("TUTORIAL", "NewMagicItem"),
+    "TUTORIAL_EQUIP_ITEM": ("TUTORIAL", "EquipNewItem"),
+    "TUTORIAL_EQUIP_MAGIC_ITEM": ("TUTORIAL", "EquipNewMagicItem"),
+    "TUTORIAL_CRAFTING_MATS": ("TUTORIAL", "NewCraftingMats"),
+    "TUTORIAL_SKILLS_CHANGE": ("TUTORIAL", "HowToChangeAnActiveSkill"),
+    "TUTORIAL_PASSIVE_SKILL_READY": ("TUTORIAL", "PassiveSkillEnabled"),
+    "TUTORIAL_HOTBAR_SKILL_READY": ("TUTORIAL", "ActiveSkillReady"),
 }
 # A smoke floor, not proof of completeness. Every omitted non-excluded slot is also
 # independently accounted for; passing this floor does not mark a partial list complete.
 CRITICAL = {"GLOBALS", "GB_EXPERIENCE", "GB_EXPERIENCE_ALT", "GB_HANDICAP_LEVELS",
             "WORLD_CONSOLE_FRONT_END", "OBSERVER_CONSOLE_DEFAULT", "ACT_1",
             "FONT_SERIF", "FONT_SANS_SERIF", "SHADER_TEXT", "SHADER_2D_PRIMS",
-            "STRINGLIST_GENERAL", "SHADER_SPRITE_DEFAULT"}
+            "STRINGLIST_GENERAL", "SHADER_SPRITE_DEFAULT", "SOUND_SELECT_GENERIC",
+            "SOUND_PANEL_GENERIC_OPEN", "SOUND_PANEL_GENERIC_CLOSE", "STRINGLIST_UILAYOUT",
+            "STRINGLIST_GAME_ERRORS", "STRINGLIST_ITEM_TYPES", "POWERS_WEAPON_MELEE_INSTANT",
+            "POWERS_OPERATE_GIZMO", "POWERS_OPERATE_NPC"}
 
 
 def group_and_spellings(key, groups):
@@ -201,6 +264,18 @@ def group_and_spellings(key, groups):
         # No typed callsite for this enum. Do not bind it to the same-named
         # monster definition just because the symbol starts with MONSTER.
         return None, []
+    if rift := re.fullmatch(r"(WORLD|LEVELAREA)_DUNGEON_FINDER_LEVEL_(0[1-9]|10)", key):
+        # SQuests Rifts use an identically named world and level area per floor;
+        # keeping the resource kind prevents swapping the two IDs.
+        return rift[1] + "_SNO", ["X1_LR_Level_" + rift[2]]
+    if window := re.fullmatch(r"TILEDWINDOW_(DEFAULT|SKILLTOOLTIP)_BORDER(?:_(LEFT|TOP|RIGHT|BOTTOM))?", key):
+        # UIWindowControl's FrameCorner and Frame2Corner sets respectively.
+        prefix = "TiledWindow2" if window[1] == "SKILLTOOLTIP" else "TiledWindow"
+        return "TEXTURE_SNO", [prefix + "_Border" + (window[2] or "")]
+    if edit := re.fullmatch(r"TILEDEDITBOX_DEFAULT_(BKGRND|BORDER|CORNER)", key):
+        return "TEXTURE_SNO", ["TiledEditBox_" + edit[1]]
+    if marker := re.fullmatch(r"TEXURE_MARKER_(EVENT|WAYPOINT)_ICON", key):
+        return "TEXTURE_SNO", ["MapIconMarker" + marker[1]]
     banner = re.fullmatch(r'ACTOR_EMOTE_BANNER_([1-8])', key)
     if banner:
         return "ACTOR_SNO", ["EmoteBanner_Player_" + banner[1]]
@@ -270,20 +345,40 @@ def group_and_spellings(key, groups):
     if g == "UI_SNO" and (base == "CREDITS" or base.startswith("CREDITS_")):
         # The desktop build runs the console UI rather than the PC credits layout.
         candidates.insert(0, "Console" + base)
-    if g == "STRINGLIST_SNO" and base.startswith("BNET_"):
-        candidates.append(base.replace("BNET_", "Battlenet_", 1))
+    if g == "STRINGLIST_SNO":
+        if base.startswith("BNET_"):
+            candidates.append(base.replace("BNET_", "Battlenet_", 1))
+        if base.startswith("SET_DUNGEON_"):
+            candidates.append("SetDung_" + base.removeprefix("SET_DUNGEON_"))
+        if base in {"CHALLENGE_RIFT", "CONSOLE_CHALLENGE_RIFT"}:
+            candidates.append(base + "s")
+        # UI Transmute uses a single Kanai's Cube string-list family.
+        if base.startswith("TRANSMUTE_"):
+            candidates.append("Kanais_" + base.removeprefix("TRANSMUTE_"))
     if g == "OBSERVER_SNO":
         candidates.extend([base + "_Observer", "Observer_" + base])
     if g == "LIGHT_SNO" and base.startswith("PLAYERLIGHT_"):
         candidates.append("D3" + base)
-    if g == "POWER_SNO" and base.startswith("ARCHON_"):
-        candidates.append("Wizard_" + base.replace("DISINTEGRATEWAVE", "DISINTEGRATIONWAVE"))
+    if g == "POWER_SNO":
+        if base.startswith("ARCHON_"):
+            candidates.append("Wizard_" + base.replace("DISINTEGRATEWAVE", "DISINTEGRATIONWAVE"))
+        if base in {"LEVELUP", "KILLELITEPACK", "PARAGON_BUFF"}:
+            candidates.append("G_" + base)
+        if curse := re.fullmatch(r"NECRO_(FRAILTY|LEECH|DECREPIFY)_PASSIVE_MANAGER", base):
+            candidates.append("p6_Necro_PassiveManager_" + curse[1])
+    if g == "PARTICLE_SNO" and (base.startswith(("FULLSCREEN_", "DAMAGE_NUMBERS_"))
+                                or base in {"GOLD_PICKUP", "XP_PICKUP", "CURRENCY_PICKUP"}):
+        # Shared particle system names these display and floating-text roles.
+        candidates.append("G_" + base.replace("HUNTER_NEARBY", "HUNT_NEARBY"))
     if g == "EFFECTGROUP_SNO":
         level = re.fullmatch(r"MASSACRE_LEVEL_(\d+)", base)
         if level:
             candidates.append(f"SoundGroup_Console_MassacreLevel_{int(level[1]):02}")
         if base.endswith("_DOT"):
             candidates.append("Master_" + base)
+        if twinkle := re.fullmatch(r"TWINKLE_(NORMAL|MAGIC|RARE|LEGENDARY|QUEST|GOLD|RUNE)", base):
+            kind = {"NORMAL": "Norm", "LEGENDARY": "Legend"}.get(twinkle[1], twinkle[1])
+            candidates.append(f"Master_ItemFlippy_{kind}_Switch")
     if g == "TUTORIAL_SNO":
         if base.startswith("CONSOLE_CUBE_"):
             candidates.append("KCube_" + base[13:] + "_Console")
@@ -292,6 +387,15 @@ def group_and_spellings(key, groups):
         elif base.startswith("EQUIPMENT_MANAGER_"):
             candidates.append("Armory_" + base.removeprefix("EQUIPMENT_MANAGER_"))
     if g == "SOUND_SNO":
+        if base.startswith(("PANEL_GENERIC_", "PANEL_INVENTORY_")) or base in {
+            "INVALID_SELECTION", "MARK_AS_JUNK", "MARK_AS_NOT_JUNK"
+        }:
+            candidates.insert(0, "UI_Console_" + base)
+        if cue := {"SKILLS_SELECT_SKILL": "SkillSelect", "SKILLS_SELECT_RUNE": "RuneSelect",
+                   "SKILLS_CLEAR": "Clear"}.get(base):
+            candidates.insert(0, "UI_Console_Skill_" + cue)
+        if panel := re.fullmatch(r"(HERO|MAP|INVENTORY|HIRELING|STASH|SOCIAL|PROFILE|TRADE|ACHIEVEMENTS|GAMEMENU)_(OPEN|CLOSE)", base):
+            candidates.append("UI_Panel_" + panel[1] + "_" + panel[2])
         candidates.append("UI_" + base)
         if base.endswith("_COMPLETED"):
             candidates.append("UI_" + base.removesuffix("D"))
@@ -318,10 +422,21 @@ DEFER = "(1 << GLOBALSNO_FLAG_DO_NOT_PRELOAD_BIT)"
 NO_TRAVERSE = "(1 << GLOBALSNO_FLAG_DO_NOT_TRAVERSE_IN_COMMON_CPK_BIT) | (1 << GLOBALSNO_FLAG_DO_NOT_TRAVERSE_IN_ACT_CPK_SPLIT_BIT)"
 
 
+def exclusion(symbol):
+    # These features have no device or UI in the desktop profile. In
+    # particular Recomp's nn/nfp bridge does not report any NFC device.
+    if symbol == "TUTORIAL_AMIIBO_USAGE":
+        return "no desktop NFC reader"
+    words = set(symbol.split("_"))
+    if words & {"XBOX360", "XBOXONE", "PS3"}:
+        return "different console platform"
+    if "JOYCON" in words:
+        return "no single-Joy-Con controls"
+    return None
+
+
 def policy(symbol, group):
     words = set(symbol.split("_"))
-    if words & {"XBOX360", "XBOXONE", "PS3", "JOYCON"}:
-        return None
     bucket = "PVP" if "PVP" in words else "MAIN"
     if "DEBUG" in words or "PERFTEST" in words:
         bucket = "TOOLS_AND_TESTING"
@@ -360,9 +475,14 @@ class Result:
 
     def checked(self, allow_partial):
         if not allow_partial and (self.missing or self.critical_missing):
+            breakdown = "; ".join(f"{sum(v == outcome for v in self.missing.values())} {label}"
+                                  for outcome, label in (("absent", "not in input under known spellings"),
+                                                         ("no typed spelling", "unmapped"),
+                                                         ("ambiguous", "ambiguous")))
             raise IncompleteSNO(f"desktop SNO registration incomplete: {self.registered} resolved; "
-                                f"{len(self.missing)} unresolved; unresolved smoke floor: "
-                                f"{', '.join(self.critical_missing) or 'none'}; request a preview for details")
+                                f"{self.excluded} excluded; {len(self.missing)} unresolved ({breakdown}); "
+                                f"unresolved smoke floor: {', '.join(self.critical_missing) or 'none'}; "
+                                "request a preview for details")
         return self.include
 
 
@@ -376,10 +496,9 @@ def build(root, catalog, origin):
             g, candidates = catalog.groups.get(slot.hint_group), [slot.hint_name]
         else:
             g, candidates = group_and_spellings(key, catalog.groups)
-        p = policy(key, g)
-        if p is None:
+        if reason := exclusion(key):
             excluded += 1
-            out.append(f"    // {slot.symbol}: excluded by desktop platform policy.")
+            out.append(f"    // {slot.symbol}: excluded by desktop platform policy ({reason}).")
             continue
         name, reason = (catalog.match(g, candidates, allow_version=slot.hint_name is None)
                         if g else (None, "no typed spelling"))
@@ -393,7 +512,7 @@ def build(root, catalog, origin):
             out.append("    // Desktop substitute: standard transparent sprite shader for the default 2D draw.")
         if key.startswith("ACTOR_FRONTEND_NECROMANCER_") and not name.casefold().endswith("_frontend"):
             out.append("    // Desktop substitute: the corresponding neutral client actor for this frontend model.")
-        bucket, flags = p
+        bucket, flags = policy(key, g)
         out.append(f"    sLookupSNO({PLATFORMS}, {bucket}, {slot.symbol}, {g}, {cpp_string(name)}, {flags});")
         registered += 1
         used.add((g, name))
