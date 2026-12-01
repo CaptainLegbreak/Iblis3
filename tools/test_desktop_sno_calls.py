@@ -92,6 +92,17 @@ class DirectoryTests(unittest.TestCase):
                 group, spellings = sno.group_and_spellings(key, groups)
                 self.assertEqual(catalog.match(group, spellings, allow_version=True)[0], expected)
 
+    def test_rift_and_menu_cues_respect_mode_and_variant(self):
+        self.assertEqual(sno.presentation_spellings("PARTICLE", "CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B_CONSOLE"),
+                         ["Challenge_Rifts_ProgressBar_GetOrb_B_Con"])
+        self.assertEqual(sno.presentation_spellings("PARTICLE", "CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B"), [])
+        self.assertEqual(sno.presentation_spellings("PARTICLE", "TIERED_RIFT_GEM_UPGRADE_FAILED_UI_FX_A"),
+                         ["X1_Tiered_Rifts_Gem_UI_Upgrade_Fail_FX_A"])
+        self.assertEqual(sno.presentation_spellings("PARTICLE", "TIERED_RIFT_GEM_UPGRADE_UI_FX_A"),
+                         ["X1_Tiered_Rifts_Gem_UI_Upgrade_FX_A"])
+        self.assertEqual(sno.presentation_spellings("SOUND", "CONSOLE_GAMESETTINGS_DIFFICULTY_CONFIRM"),
+                         ["X1_UI_Console_GameSettings_ChooseDIFFICULTY"])
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")

@@ -341,6 +341,182 @@ def localized_spellings(group, role):
     return [name] if name else []
 
 
+# Typed presentation roles where asset names describe the actual cue rather than
+# the symbol's subsystem. In particular, power, actor and particle effects with
+# similar English names are deliberately kept separate.
+PRESENTATION_ROLE_NAMES = {
+    "SOUND": {
+        "ITEM_SOLD": "UI_Sell",
+        "CHAT_MESSAGE": "UI_Chat_Whisper_Alert",
+        "CHAT_INVITE": "UI_Chat_Invite_Alert",
+        "QUESTS_OPEN": "UI_Panel_QuestsAndLore_Open",
+        "QUESTS_CLOSE": "UI_Panel_QuestsAndLore_Close",
+        "SELECT_RUNE": "UI_Click_SelectRune",
+        "WAYPOINTS_OPEN": "UI_Panel_Waypoint_Open",
+        "WAYPOINTS_CLOSE": "UI_Panel_Waypoint_Close",
+        "WAYPOINTS_DISCOVER": "UI_Waypoint_Discover",
+        "CALLOUT_MASSACRE": "UI_Massacre",
+        "CALLOUT_MASSACRE_RECORD": "UI_Massacre_Large",
+        "CALLOUT_CONSOLE_PULVERIZED": "UI_Callout_Pulverized",
+        "UI_STACK_ITEMS": "UI_CombineItems",
+        "IDENTIFY_START": "UI_Identify_RightClick",
+        "IDENTIFY_OPERATE": "UI_Identify_Identifying",
+        "HIRELING_CONFIRMATION": "UI_Follower_JoinConfirmation_Popup",
+        "SKILL_DRAG_DROP": "UI_Hotbar_Drop",
+        "SKILL_PLACE": "UI_Hotbar_Select",
+        "PLAYER_JOINED": "UI_PlayerEnterGame",
+        "PLAYER_LEFT": "UI_PlayerLeaveGame",
+        "BROADCAST_RECEIVED": "UI_BnetToast",
+        "GAME_SAVED": "UI_CheckpointSaved",
+        "INTERACTION_OPEN": "UI_Console_ArtisanFollower_Menu_Open",
+        "INTERACTION_SELECT": "UI_Console_ArtisanFollower_Menu_Click",
+        "INTERACTION_HIRE_FOLLOWER": "UI_Follower_Hire",
+        "STACKSPLIT_OPEN": "UI_Split_Button_ArrowClick",
+        "PUBLICGAMES_COUNTDOWN": "UI_Countdown",
+        "SCROLLBAR_BUTTON": "UI_Button_UpDownScrollArrow",
+        "CRAFT_ITEM": "UI_Panel_Crafting_CraftItem",
+        "MYSTIC_ENCHANT": "X1_UI_Panel_Mystic_Enchant",
+        "SAVE_LOADOUT": "UI_EquipmentManager_Save",
+        "EQUIP_LOADOUT": "UI_EquipmentManager_Equip",
+        "DYE_ITEM": "UI_Dye",
+        "CLICK_OBELISK": "p1_UI_TieredRift_ClickObelisk",
+        "TIERED_RIFT_SOCKET_KEY": "p1_UI_TieredRift_KeyIntoSkull_Sizzle",
+        "TIERED_RIFT_GEM_UPGRADE_SUCCESS": "p1_UI_LegendaryGem_Upgrade",
+        "TIERED_RIFT_GEM_UPGRADE_FAILED": "p1_UI_LegendaryGem_Upgrade_Fail",
+        "TIERED_RIFT_GEM_UPGRADE": "p1_UI_LegendaryGem_Upgrade_Warmup",
+        "MONSTER_ENGAGED": "UI_Elite_Engaged_Alert",
+        "GOBLIN_ENGAGED": "UI_TreasureGoblin_Engaged_Alert",
+        "COW_GOBLIN_ENGAGED": "UI_CowGoblin_Engaged_Alert",
+        "LOW_HEALTH": "UI_Heartbeat",
+        "CAMERA_ZOOMIN": "UI_Bnet_CameraWhooshIn",
+        "CAMERA_ZOOMOUT": "UI_Bnet_CameraWhooshOut",
+        "HEROCREATE_FADEOUT": "UI_CreatHero_FadeOut",
+        "START_BUTTON_PRESSED": "UI_Console_StartButton",
+        "UNMARK_AS_JUNK": "UI_Console_MarkAsNotJunk",
+        "REPAIR": "UI_Panel_Crafting_Repair",
+        "REMOVEGEM": "UI_Panel_Crafter_Jeweler_Button_RemoveGem",
+        "STACKSPLIT_ADJUST": "UI_Console_HowMany_Click",
+        "STACKSPLIT_CANCEL": "UI_Console_HowMany_Cancel",
+        "HERO_DELETE": "UI_Console_Multiplayer_DeleteCharacter",
+        "IDENTIFY_LOOP": "UI_Console_Identify_Loop",
+        "IDENTIFY_FINISH1": "UI_Console_Identify_Poof",
+        "IDENTIFY_FINISH2": "UI_Console_Identify_Success",
+        "CONSOLE_EQUIP_POTION": "X1_Console_UI_EquipPotion",
+        "CONSOLE_EQUIP_LEGENDARY_POTION": "X1_Console_UI_EquipPotion_Legendary",
+        "CONSOLE_REMOTE_CANCEL_RIFT_ENTRY": "p1_UI_Console_RemoteCancelationOfRiftEntry",
+        "CONSOLE_CONFIRM_KEYSTONE_SELECTION": "p1_UI_Console_ConfirmRiftEntry",
+        "MAIL_NEW_MAIL_ARRIVED": "X1_Console_UI_Mailbox_MailArrived",
+        "MAIL_SENT": "X1_Console_UI_Mailbox_MailSent",
+        "MAIL_DESTROYED": "X1_Console_UI_Mailbox_MailDestroyed",
+        "MAIL_CLOSE": "X1_Console_UI_Mailbox_Close",
+        "MAIL_GOLD_SEND": "X1_Console_UI_Mailbox_GoldSend",
+        "MAIL_CREATE": "X1_UI_Console_Mailbox_CreateMail",
+        "MAIL_LEGENDARY_GIFT_RECEIVED": "X1_Console_UI_Gift_Legendary",
+    },
+    "PARTICLE": {
+        "HEAL": "G_Actor_Healed_Residue",
+        "HEAL_MANA": "G_Actor_GainedMana",
+        "REJUVE": "G_Actor_Rejuved",
+        "WARP_IN_PORTAL": "G_Actor_UsedTownPortal",
+        "RAIN_IMPACT": "G_WaterSplash",
+        "RAIN_RIPPLE": "G_WaterRipple",
+        "FROST_BREATH": "G_Actor_FrostBreath",
+        "TIERED_RIFT_PROGRESS_UI_FX": "X1_OpenWorld_Tiered_Rifts_ProgressBar_Sparks",
+        "CHALLENGE_RIFT_PROGRESS_UI_FX": "Challenge_Rifts_ProgressBar_Sparks",
+        "BANNER_ICON_IN_COMBAT": "Banner_Waypoint_EngagedInCombat",
+        "BANNER_ICON_ENGAGED_WITH_RARE": "Banner_Waypoint_EngagedWithRare",
+        "BANNER_ICON_ENGAGED_WITH_GOBLIN": "Banner_Waypoint_EngagedWithGoblin",
+        "QUESTINFO_QUESTION": "NPC_QuestionMark",
+        "QUESTINFO_EXCLAMATION": "NPC_ExclamationPoint",
+        "QUESTINFO_EXCLAMATION_BONUS": "NPC_BonusObjective_ExclamationPoint",
+        "QUESTINFO_ASTERISK": "NPC_Asterisk",
+        "MAILBOX_MAIL": "X1_Mail",
+        "MAILBOX_SEASONAL": "Mail_Leaf",
+        "MAILBOX_MAIL_AND_SEASONAL": "Mail_NormalAndSeasonal",
+        "CHALLENGE_RIFT_REWARD_ICON": "ChallengeRift_Console_Gizmo_Reward_Icon",
+    },
+    "TEXTURE": {
+        "LOADING_HOURGLASS": "2DUI_Bnet_LoadingHourglass",
+        "BANNER_PATTERN_ICONS": "2DUI_Banner_Patterns",
+        "BANNER_SIGIL_ICONS": "2DUI_Banner_Sigils",
+        "BANNER_SIGIL_ACCENT_ICONS": "2DUI_Banner_SigilAccents",
+        "BANNER_SHAPE_ICONS": "2DUI_Banner_Shapes",
+        "FONTICONS_CONSOLE": "2DUIFontIcons_PS4",
+        "TOOLTIP_TITLE_MIDDLE": "Tooltip_Frame_Title_Middle",
+        "TOOLTIP_TITLE_MIDDLE_ANCIENT": "Tooltip_Frame_Title_Middle_Ancient",
+        "TOOLTIP_TITLE_MIDDLE_ANCIENT_PRIMAL": "Tooltip_Frame_Title_Middle_Primal",
+    },
+    "ACTOR": {
+        "KANAIS_CUBE_STAND": "KanaiCube_Stand",
+        "KANAIS_CUBE_STAND_NOCUBE": "KanaiCube_Stand_NoCube",
+        "RIFT_OBELISK_UI": "Console_X1_OpenWorld_Tiered_Rift_Obelisk_UI",
+        "HEALTH_BALL": "HealthBallPlane",
+        "HEALTH_BALL_CLASSIC": "HealthBallPlane_Classic",
+        "MANA_BALL": "ManaBallPlane",
+        "MANA_BALL_CLASSIC": "ManaBallPlane_Classic",
+    },
+    "EFFECTGROUP": {
+        "STUNNED": "Master_Stunned_FXSwitch",
+        "BLIND": "Actor_IsBlinded",
+        "FEARED": "Actor_IsFeared",
+    },
+    "OBSERVER": {
+        "RIFT_END_SCREEN": "RiftEndScreenPreview",
+        "CONSOLE_EQUIPMENT_MANAGER_EMPTY_LOADOUT": "Console_EquipmentManager_EmptySlot_LoadoutObserver",
+    },
+    "POWER": {
+        "DEMON_DROPPOD": "CoreElite_DropPod",
+        "OPERATE_PORTAL_WITH_ANIMATION": "GizmoOperatePortalWithAnimation",
+        "SKELETON_SUMMON": "Summon_Skeleton",
+        "SKELETON_SUMMON_ONSPAWN": "Summon_Skeleton_OnSpawn",
+        "DOES_FAKE_DAMAGE_BUFF": "Generic_SetDoesFakeDamage",
+        "UNTARGETABLE_BUFF": "Generic_SetUntargetable",
+        "OBSERVER_BUFF": "Generic_SetObserver",
+        "INVISIBLE_BUFF": "Generic_SetInvisible",
+        "WITCHDOCTOR_SUMMON_ZOMBIEDOG_PASSIVE_SPAWNER": "Trait_WitchDoctor_ZombieDogSpawner_Passive",
+        "UPSCALE_BUFF": "PlayerUpscaledBuff",
+    },
+}
+
+
+def presentation_spellings(group, role):
+    if group == "SOUND":
+        if action := re.fullmatch(r"COMBOBOX_(OPEN|CLOSE|SELECT)", role):
+            return ["UI_Generic_Button_Dropdown_" + action[1]]
+        if re.fullmatch(r"TABMENU(?:_OPEN|_CLOSE)?", role):
+            return ["UI_Panel_" + role]
+        if setting := re.fullmatch(r"CONSOLE_GAMESETTINGS_(MODE|ACTQUEST|DIFFICULTY)_(SCROLL|CONFIRM)", role):
+            verb = setting[1] + "Click" if setting[2] == "SCROLL" else "Choose" + setting[1]
+            return ["X1_UI_Console_GameSettings_" + verb]
+        if mail := re.fullmatch(r"MAIL_(SELECT|BACK)", role):
+            return ["X1_UI_Console_Mailbox_" + mail[1]]
+        if armory := re.fullmatch(r"CONSOLE_EQUIPMENT_MANAGER_(OPEN|CLOSE)", role):
+            return ["p5_UI_EquipmentManager_Armory_" + armory[1]]
+    if group == "PARTICLE":
+        # The progress bar defines separate effects for normal, greater, and
+        # challenge rifts and for each collector. Only the console cues have
+        # the _con suffix. Do not fill the PC role with a console cue.
+        if orb := re.fullmatch(r"(NORMAL|TIERED|CHALLENGE)_RIFT_ORB_PICKUP_UI_FX(_[BC])?_CONSOLE", role):
+            stem = {"NORMAL": "X1_Rifts", "TIERED": "X1_OpenWorld_Tiered_Rifts",
+                    "CHALLENGE": "Challenge_Rifts"}[orb[1]]
+            return [f"{stem}_ProgressBar_GetOrb{orb[2] or ''}_Con"]
+        if stone := re.fullmatch(r"(DUNGEONFINDER|TIERED_RIFT)_PLACED_STONE_UI_FX(_[BC])?", role):
+            stem = "Tiered_" if stone[1] == "TIERED_RIFT" else ""
+            return [f"X1_OpenWorld_{stem}Rifts_Placed_Stone_FX{stone[2] or ''}"]
+        if gem := re.fullmatch(r"TIERED_RIFT_GEM_UPGRADE(_FAILED)?_UI_FX_([ABC])", role):
+            failure = "_Fail" if gem[1] else ""
+            return [f"X1_Tiered_Rifts_Gem_UI_Upgrade{failure}_FX_{gem[2]}"]
+    if group == "ACTOR":
+        if role == "CONSOLE_HERO_WAYPOINT_HC":
+            return ["Console_Waypoint_HC"]
+        if waypoint := re.fullmatch(r"CONSOLE_BNET_HERO_WAYPOINT((?:_SEASONAL|_HC)*)", role):
+            qualifiers = waypoint[1].split("_")
+            return ["Battlenet_Waypoint" + ("_HC" if "HC" in qualifiers else "")
+                    + ("_Season" if "SEASONAL" in qualifiers else "")]
+    name = PRESENTATION_ROLE_NAMES.get(group, {}).get(role)
+    return [name] if name else []
+
+
 # A smoke floor, not proof of completeness. Every omitted non-excluded slot is also
 # independently accounted for; passing this floor does not mark a partial list complete.
 CRITICAL = {"GLOBALS", "GB_EXPERIENCE", "GB_EXPERIENCE_ALT", "GB_HANDICAP_LEVELS",
@@ -432,7 +608,8 @@ def group_and_spellings(key, groups):
         return None, []
     base = key[:-len(token) - 1] if suffix else key[len(token) + 1:]
     g = tokens[token] + "_SNO"
-    candidates = [base, key, *localized_spellings(g.removesuffix("_SNO"), base)]
+    group = g.removesuffix("_SNO")
+    candidates = [base, key, *localized_spellings(group, base), *presentation_spellings(group, base)]
     if g == "SHADER_SNO":
         if base == "SPRITE_DEFAULT":
             # Sprite.cpp consumes this role for un-overridden 2D sprites. On a
@@ -613,6 +790,8 @@ def build(root, catalog, origin):
             continue
         if key == "SHADER_SPRITE_DEFAULT" and normal(name) == "spritetransparent":
             out.append("    // Desktop substitute: standard transparent sprite shader for the default 2D draw.")
+        if key == "TEXTURE_FONTICONS_CONSOLE" and normal(name) == "2duifonticonsps4":
+            out.append("    // Desktop PS4 asset profile uses the glyph atlas in that catalog.")
         if key.startswith("ACTOR_FRONTEND_NECROMANCER_") and not name.casefold().endswith("_frontend"):
             out.append("    // Desktop substitute: the corresponding neutral client actor for this frontend model.")
         bucket, flags = policy(key, g)
