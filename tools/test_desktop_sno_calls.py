@@ -177,6 +177,13 @@ class DirectoryTests(unittest.TestCase):
                 self.assertIn(name, probes)
                 self.assertIsNone(catalog.match(group, probes, allow_version=True)[0])
 
+    def test_set_item_twinkle_never_uses_primal_variant(self):
+        groups = {1: "EFFECTGROUP_SNO"}
+        group, probes = sno.group_and_spellings("EFFECTGROUP_TWINKLE_SET", groups)
+        self.assertIsNone(sno.Catalog([(1, "ItemFlippy_Set_Med_Primal")], groups).match(group, probes, True)[0])
+        self.assertEqual(sno.Catalog([(1, "ItemFlippy_Set_Med")], groups).match(group, probes, True)[0],
+                         "ItemFlippy_Set_Med")
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")

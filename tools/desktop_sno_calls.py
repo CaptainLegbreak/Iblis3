@@ -245,6 +245,8 @@ ROLE_ALIASES = {
     "SUBOBJECT_VIGNETTE_TEXTURE": ("TEXTURE", "Vignette"),
     "SUBOBJECT_PROJECTED_LAYER_SHADERMAP": ("SHADERMAP", "Projected_Layer_PMA"),
     "GEOMETRIC_SHAPES_NORMALMAP_TEXTURE": ("TEXTURE", "Geometric_Shapes_NM"),
+    # GfxShader's SHADERTEX_DYE_TINT_RAMP is distinct from the banner lookup.
+    "DYE_TINT_RAMP": ("TEXTURE", "Dye_Ramp"),
     "RACTOR_DEAD_IRRADIANCE_TEXTURE": ("TEXTURE", "Dead_Irradiance"),
     "OPAQUE_BLACK_TEXTURE": ("TEXTURE", "Black"),
     "OPAQUE_GRAY_TEXTURE": ("TEXTURE", "Gray"),
@@ -546,6 +548,10 @@ PRESENTATION_ROLE_NAMES = {
     "EFFECTGROUP": {
         "STUNNED": "Master_Stunned_FXSwitch",
         "HITFLASH_DEFAULT": "G_HitFlash",
+        # sGetTwinkleEffect dispatches these rarity roles independently. Use
+        # the normal set visual, not the similarly named primal variant.
+        "TWINKLE_PLATINUM": "ItemFlippy_Platinum",
+        "TWINKLE_SET": "ItemFlippy_Set_Med",
         "HITFLASH_LOFI": "G_HitFlash_LoFi",
         "CHARSELECT": "CharacterSelect_Highlight",
         "CONSOLE_ARMORY_CURRENT_SELECTION": "Armory_CurrentSelection",
