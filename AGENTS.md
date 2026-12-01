@@ -25,9 +25,9 @@ a real home-directory path into the repository.
 Use a dedicated 2.7.7 decomp worktree. This path intentionally does **not** use a Switch
 NSO/ELF, RomFS or extracted bindings, even for an intermediate step. Its input is a private
 directory of already-accessible PS4 2.7.7 metadata. NSD3Recomp's
-`tools/stage_desktop_metadata.py` can stage unprotected CPK metadata and rejects protected
-chunks; alternatively supply metadata that is already readable. Do not configure the game
-to read a protected raw archive to bypass that check.
+`tools/stage_desktop_metadata.py` stages local PS4 CPK metadata, including the game's XOR64-coded data packets.
+Alternatively supply metadata that is already readable. Do not open PS4 executables or modules
+or bypass console protections.
 
 - Keep the staging directory outside tracked source. It can contain `CoreTOC.dat`,
   `UI/GameHUDPC.ui`, the console achievement `.achu` and applicable
@@ -38,9 +38,10 @@ to read a protected raw archive to bypass that check.
   Options include `tables`, `sno`, `lua`, `attributes`, and `protobuf`; the last
   takes `--protoc /path/to/protoc-2.6.0`.
 - Full generation is `python3 tools/bootstrap_game_data.py --no-switch /path/to/staged-metadata --protoc /path/to/protoc-2.6.0`.
-  This remains experimental. It fails if required input or coverage is missing, and only
-  stamps the ignored desktop v1 manifest after the full include and binding inventory
-  has been generated. Never substitute Switch-derived files to get through the gate.
+  The local PS4 2.7.7 metadata passed this command and produced 57 private outputs. It fails if
+  required input or coverage is missing, and only stamps the ignored desktop v1 manifest after
+  the full include and binding inventory has been generated. The SNO generator reports known
+  platform exclusions and explicitly allowed catalog omissions separately and rejects ambiguity. Never substitute Switch-derived files to get through the gate.
 - To configure a fresh Recomp test build, use `-DD3_NO_SWITCH=ON -DD3_SIZE_HINTS=`,
   point `D3_DECOMP_DIR` at this worktree, and select a separate, verified compatible PS4
   runtime asset tree. The metadata directory is not a runtime asset tree.
