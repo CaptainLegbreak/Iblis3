@@ -240,6 +240,107 @@ ROLE_ALIASES = {
     "TUTORIAL_PASSIVE_SKILL_READY": ("TUTORIAL", "PassiveSkillEnabled"),
     "TUTORIAL_HOTBAR_SKILL_READY": ("TUTORIAL", "ActiveSkillReady"),
 }
+# Asset spelling dialects for the localized UI and tutorial roles. These are
+# names, not IDs; Catalog.match still requires each typed file to exist.
+LOCALIZED_ROLE_NAMES = {
+    "STRINGLIST": {
+        "BNET_TOASTS": "Bnet_Toast",
+        "BNET_BNETSTORE": "Bnet_Store",
+        "BNET_BNETSTORE_ITEMDESCRIPTIONS": "BnetStore_ItemDescriptions",
+        "BNET_CONTEXTMENU": "Bnet_ContextMenus",
+        "BNET_PUBLIC_MATCHMAKING": "Bnet_Matchmaking",
+        "CREDITS": "CreditsConsole",
+        "CREDITS_X1": "X1_CreditsUI",
+        "CREDITS_X1_CONSOLE": "X1_CreditsConsole",
+        "CREDITS_2017_CONSOLE": "2017_CreditsConsole",
+        "CREDITS_ETERNAL_CONSOLE": "Eternal_CreditsConsole",
+        "MAIL_UI": "X1_ConsoleMail",
+        "LOADSCREEN_TIPS_PVP": "PvPLoadscreenTips",
+        "CONSOLE_PARAGON_UI": "X1_ConsoleParagon",
+    },
+    "TUTORIAL": {
+        "MINIMAP_PING": "MinimapQuestMarker",
+        "CLICK_TO_MOVE": "LeftClickToMove",
+        "PASSIVE_SKILLS": "PassiveSkillList",
+        "CRAFTING": "CraftItems",
+        "TRAINING": "TrainArtisan",
+        "REPAIRS": "RepairItems",
+        "SELL": "SellItem",
+        "DUAL_WIELD": "DualWielding",
+        "HIRELING_TRAINING": "FollowerTraining",
+        "EQUIP_HIRELING": "FollowerItems",
+        "MAP": "FullScreenMap",
+        "INVENTORY_NEAR_FULL": "InventoryFull",
+        "ACQUIRED_DYE": "DyeCollected",
+        "UNIDENTIFIED_ITEM_ACQUIRED": "ItemIdentify",
+        "ALT_LEVEL_BUTTON": "ParagonButton",
+        "ALT_LEVEL": "ParagonLevels",
+        "ALT_LEVEL_INVENTORY": "X1_ParagonUI",
+        "RESOURCE_ARCANE": "Resource_ArcanePower",
+        "EVENT_QUEUE": "ItemEventQueue",
+        "FAST_EQUIP": "QuickEquipScroll",
+        "LEVEL2_SKILL_UNLOCK": "Lvl2SkillUnlock",
+        "LEVEL3_SKILL_UNLOCK": "Lvl3SkillUnlock",
+        "BANNER": "BannersEncountered",
+        "HEALTHPOTIONUSE": "HealthPotionsUse",
+        "OPEN_WORLD_QUEST_OBJECTIVE": "Bounty",
+        "OPEN_WORLD_QUEST_COMPLETE": "BountyComplete",
+        "LOOT_RUN_KEY_ENTRY": "X1_RiftKeyEntry",
+        "TIERED_LOOT_RUN_KEY_INVENTORY": "X1_GreaterRiftKeystoneInventory",
+        "TIERED_LOOT_RUN_KEY_ENTRY": "X1_GreaterRiftKeyEntry",
+        "TIERED_LOOT_RUN_INVENTORY_LOCKED": "X1_GreaterRift_Inventory_Locked",
+        "TIERED_LOOT_RUN_TIMER": "X1_GreaterRiftTimer",
+        "TIERED_LOOT_RUN_EMPOWER": "EmpoweredRift",
+        "IDENTIFY_ALL": "ItemIdentifyAll",
+        "DIFFICULTY_LOWERING": "X1_LowerDifficulty",
+        "GAME_SETTINGS": "X1_BnetGameSettings",
+        "COMMUNITY": "X1_Communities",
+        "CURRENCY": "X1_Bloodshard",
+        "CURRENCY_INVENTORY": "X1_BloodshardInventory",
+        "CRAFTINGMATS": "X1_SpecialCraftingMats",
+        "NEW_HEALTH_POTION": "X1_NewPotion",
+        "HORADRIC_CACHE": "X1_FindingCache",
+        "HORADRIC_CACHE_INVENTORY": "X1_UsingCache",
+        "TRANSMOGRIFY": "X1_Transmog",
+        "REST_XP": "X1_PoolsOfReflection_1",
+        "NECRO_STORE": "p6_Necro_Cosmetic_Store",
+        "X1_SIDEKICK": "X1_ApprenticeMode",
+        "X1_ELECTIVE_MODE_SET_BONUS": "ElectiveMode_X1_2",
+        "X1_STASH_SEASON_ENDS": "X1_StashSeasonEnd",
+        "X1_UPGRADEABLE_JEWEL_INVENTORY": "X1_LegendaryGemInventory",
+        "CUBE_CUBE_POWER_DETAILS": "p3_KCube_PowerDetails",
+        "CUBE_ESSENCE_OF_GEM": "EssenceOfGem",
+        "CUBE_FILL_MATS": "p5_KCube_Fill_Button",
+        "CONSOLE_CUBE_RECIPE_PROMPT": "p3_KCube_RecipesPrompt_Console",
+        "CHALLENGE_RIFT_GENERAL": "X1_ChallengeRift",
+        "CHALLENGE_RIFT_GENERAL_2": "X1_ChallengeRift_2",
+        "CHALLENGE_RIFT_SKILL": "X1_ChallengeRift_Skills",
+        "CONSOLE_LEADERBOARDS_1": "ConsoleLeaderboard01",
+        "CONSOLE_LEADERBOARDS_2": "ConsoleLeaderboard02",
+    },
+}
+
+
+def localized_spellings(group, role):
+    if group == "STRINGLIST":
+        # Editor banner fields use the same StringList whether prepared through
+        # Battle.net or the controller shell.
+        if role.startswith("BNET_BANNER_"):
+            return [role.removeprefix("BNET_")]
+        if names := re.fullmatch(
+                r"CONSOLE_(BARBARIAN|CRUSADER|DEMONHUNTER|MONK|NECROMANCER|WITCHDOCTOR|WIZARD)"
+                r"_(FEMALE|MALE)_NAMES", role):
+            # The character creator supplies one table per (class, sex).
+            return [f"PlayerNames_{names[1]}_{names[2]}"]
+        if platform_tip := re.fullmatch(r"LOADSCREEN_TIPS_CONSOLE_(MICROSOFT|SONY)", role):
+            return ["ConsoleLoadscreenTips_" + platform_tip[1]]
+        if game_tip := re.fullmatch(r"LOADSCREEN_TIPS_CONSOLE_(ALWAYS|LOW_LEVEL|MAX_LEVEL)", role):
+            kind = {"ALWAYS": "Always", "LOW_LEVEL": "LowLevel", "MAX_LEVEL": "HighLevel"}[game_tip[1]]
+            return ["X1_ConsoleLoadscreenTips_" + kind]
+    name = LOCALIZED_ROLE_NAMES.get(group, {}).get(role)
+    return [name] if name else []
+
+
 # A smoke floor, not proof of completeness. Every omitted non-excluded slot is also
 # independently accounted for; passing this floor does not mark a partial list complete.
 CRITICAL = {"GLOBALS", "GB_EXPERIENCE", "GB_EXPERIENCE_ALT", "GB_HANDICAP_LEVELS",
@@ -331,7 +432,7 @@ def group_and_spellings(key, groups):
         return None, []
     base = key[:-len(token) - 1] if suffix else key[len(token) + 1:]
     g = tokens[token] + "_SNO"
-    candidates = [base, key]
+    candidates = [base, key, *localized_spellings(g.removesuffix("_SNO"), base)]
     if g == "SHADER_SNO":
         if base == "SPRITE_DEFAULT":
             # Sprite.cpp consumes this role for un-overridden 2D sprites. On a
@@ -384,6 +485,8 @@ def group_and_spellings(key, groups):
             candidates.append("KCube_" + base[13:] + "_Console")
         elif base.startswith("CUBE_"):
             candidates.append("KCube_" + base[5:])
+            if base in {"CUBE_COLLECTED", "CUBE_INTERACT"}:
+                candidates.insert(2, "KCube_" + base)
         elif base.startswith("EQUIPMENT_MANAGER_"):
             candidates.append("Armory_" + base.removeprefix("EQUIPMENT_MANAGER_"))
     if g == "SOUND_SNO":

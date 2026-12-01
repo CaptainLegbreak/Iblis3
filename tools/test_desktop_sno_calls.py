@@ -73,6 +73,25 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
         self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
 
+    def test_localized_asset_names_keep_class_sex_and_difficulty(self):
+        groups = {1: "STRINGLIST_SNO", 2: "TUTORIAL_SNO"}
+        catalog = sno.Catalog([
+            (1, "PlayerNames_Necromancer_Female"), (1, "PlayerNames_Necromancer_Male"),
+            (1, "X1_ConsoleLoadscreenTips_LowLevel"), (1, "X1_ConsoleLoadscreenTips_HighLevel"),
+            (1, "X1_ConsoleLoadscreenTips_Always"), (2, "p3_KCube_RecipesPrompt_Console"),
+            (2, "p3_KCube_RecipesPrompt"),
+        ], groups)
+        roles = [
+            ("STRINGLIST_CONSOLE_NECROMANCER_FEMALE_NAMES", "PlayerNames_Necromancer_Female"),
+            ("STRINGLIST_LOADSCREEN_TIPS_CONSOLE_MAX_LEVEL", "X1_ConsoleLoadscreenTips_HighLevel"),
+            ("TUTORIAL_CONSOLE_CUBE_RECIPE_PROMPT", "p3_KCube_RecipesPrompt_Console"),
+            ("STRINGLIST_CONSOLE_BARBARIAN_FEMALE_NAMES", None),
+        ]
+        for key, expected in roles:
+            with self.subTest(role=key):
+                group, spellings = sno.group_and_spellings(key, groups)
+                self.assertEqual(catalog.match(group, spellings, allow_version=True)[0], expected)
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")
