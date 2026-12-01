@@ -1207,7 +1207,11 @@ def exclusion(symbol):
         "WORLD_LIGHTMAPPER_PLACEHOLDER", "WORLD_FLATWORLD_SETDUNGEONS",
         "HOLODECK_LIGHT", "HOLODECK_TEXTURE", "HOLODECK_SHADER", "HOLODECK_PARTICLE_HARDPOINT",
     }
-    if (symbol in diagnostics or symbol.startswith(("SHADER_DEBUG_", "LIGHT_DEBUG_"))
+    if (symbol in diagnostics
+            or re.fullmatch(r"SHADER_DEBUG_(?:DEPTH_VISUALIZATION|AMBIENT_OCCLUSION(?:_SHADOW_MAP)?"
+                            r"(?:_SKINNED)?|ENVMAP|GLOSS|FLAT_SHADED(?:_SKIN)?|RACTOR_BATCHES"
+                            r"(?:_SKINNED)?|EDITMODE_PMA)", symbol)
+            or re.fullmatch(r"LIGHT_DEBUG_(?:WARN|CAUTION|CRITICAL|FULL_BRIGHT)", symbol)
             or symbol == "TEXTURE_DEBUG_RACTOR_BATCHES"):
         return "developer-only render or editor diagnostic in the offline play profile"
     if re.fullmatch(r"SCRIPT_(?:AXEWEBSITEDATA|FORCED_ASSET_REFERENCES|MONSTERPLACEMENTTEST|"
@@ -1222,12 +1226,22 @@ def exclusion(symbol):
                     r"ASSIST|RESPAWNS|WINS|LOSES)|CALLOUT_(?:ACE|AVENGER|FIRSTKILL|KILLEVENT|"
                     r"KILLSTREAK|MULTIPLE_KILLS|SAVIOR|SURVIVOR)))", symbol):
         return "legacy arena match announcer, not console brawling"
+    # Old arena resources have no retail console selector or PS4 arena script.
+    # Recomp's optional arena mod already handles the unavailable retail script.
+    if re.fullmatch(r"WORLD_PVP_(?:CAOUT_ARENA_01|CRYPT_ARENA_01|KEEP_ARENA|MAZE_ARENA_01|"
+                    r"NEPH_ARENA|SEWERS_ARENA)|SCRIPT_PVPARENA|WORLD_PVPARENA", symbol):
+        return "legacy PC arena map or script, not the console brawling world"
+    # Archive packing uses these only to route two desktop-PC menu worlds.
+    if symbol in {"WORLD_START_MENU_WORLD", "WORLD_LOAD_PLAYER_WORLD"}:
+        return "PC menu world, only used to partition original archive output"
     if re.fullmatch(r"SOUND_(?:PLATINUM_(?:AWARD|INCREASE|(?:COUNTER|TOAST)_(?:OPEN|CLOSE))|"
                     r"STORE_PURCHASE_SUCCESS)|STRINGLIST_PLATINUM_GENERAL", symbol):
         return "free-to-play platinum/store feature, off in the offline profile"
     # These named enum positions have no runtime consumers or registrations.
     if re.fullmatch(r"ACTOR_CINEMATIC_MODEL_(?:[1-4]|FINAL)|STRINGLIST_BUTTONS|WORLD_PVPARENA_2", symbol):
         return "reserved slot with no registration in the console code"
+    if symbol == "POWERS_DUNGEONFINDER_BUFF":
+        return "unregistered legacy power; Rift teardown only compares it to active buff IDs"
     return None
 
 
