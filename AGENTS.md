@@ -22,7 +22,8 @@ a real home-directory path into the repository.
 
 ## Experimental desktop v1 bootstrap (without Switch inputs)
 
-Use a dedicated 2.7.7 decomp worktree. This path intentionally does **not** use a Switch
+The whole route, from a PS4 copy to a running game, is written up step by step in
+NSD3Recomp's `docs/PS4-ONLY.md`. Use a dedicated 2.7.7 decomp worktree. This path intentionally does **not** use a Switch
 NSO/ELF, RomFS or extracted bindings, even for an intermediate step. Its input is a private
 directory of already-accessible PS4 2.7.7 metadata. NSD3Recomp's
 `tools/stage_desktop_metadata.py` stages local PS4 CPK metadata, including the game's XOR64-coded data packets.

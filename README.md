@@ -31,6 +31,10 @@ of your own copy (or see [With only the 2.7.7 update](#with-only-the-277-update-
 for an unverified path that needs only the update): the cartridge version 2.6.2 (laid out as described below), and the
 game's program after updating to 2.7.7.
 
+With no Switch copy at all, NSD3Recomp's
+[PS4-only guide](https://github.com/loremipsum1077/NSD3Recomp/blob/dev/docs/PS4-ONLY.md)
+generates these inputs from your own PS4 copy instead (experimental).
+
 1. Do the 2.6.2 steps under [Getting the game files](#getting-the-game-files) and
    [Generate private build inputs](#generate-private-build-inputs), up to and including
    `python3 setup.py`, which also fetches the pinned `nx2elf`.
