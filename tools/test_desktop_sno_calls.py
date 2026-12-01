@@ -73,6 +73,18 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
         self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
 
+    def test_status_effects_and_marker_resources_keep_their_type(self):
+        self.assertEqual(sno.presentation_spellings("EFFECTGROUP", "ELECTRICEEL_ELECTRIC_BURST"),
+                         ["ElectricEel_caster_lightNova"])
+        self.assertEqual(sno.presentation_spellings("EFFECTGROUP", "LEADERBOARD_FANFARE_BACK"),
+                         ["p1_Achievement_toast_back_UI_red"])
+        self.assertEqual(sno.presentation_spellings("EFFECTGROUP", "SEASON_FANFARE_FRONT"),
+                         ["p1_Achievement_toast_front_UI_Season"])
+        groups = {1: "ACTOR_SNO", 2: "MONSTER_SNO"}
+        group, candidates = sno.group_and_spellings("MONSTER_POWER_PROXY_SEEKER", groups)
+        self.assertEqual(group, "ACTOR_SNO")
+        self.assertIsNone(sno.Catalog([(2, candidates[0])], groups).match(group, candidates)[0])
+
     def test_pc_exclusions_keep_console_peers_and_brawling(self):
         for pc_slot in ("PARTICLE_CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B",
                         "STRINGLIST_LOADSCREEN_TIPS_X1_MAX_LEVEL",

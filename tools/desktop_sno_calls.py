@@ -194,6 +194,13 @@ ROLE_ALIASES = {
     "EFFECT_GROUP_PICKUP_BLOODSHARD_ATTRACTOR": ("EFFECTGROUP", "BloodShard_pickup"),
     "POWERS_WIZARD_TORNADO": ("POWER", "Wizard_EnergyTwister"),
     "LEVELAREA_WEEPING_HOLLOW": ("LEVELAREA", "A1_trOut_TristramWilderness"),
+    # Marker models and summoned proxies instantiate actors. Do not bind a
+    # same-named Monster or Particle definition for these slots.
+    "MARKER_ACTOR_MINIMAP": ("ACTOR", "minimapMarker_model"),
+    "MARKER_ACTOR_PARTICLE": ("ACTOR", "Particle_emitter"),
+    "MONSTER_FALLEN_GRUNT": ("ACTOR", "FallenGrunt_A"),
+    "MONSTER_POWER_PROXY_SEEKER": ("ACTOR", "Power_Proxy_Seeker"),
+    "HORADRIC_CACHE": ("ACTOR", "HoradricCacheA1"),
     "GLOBALS": ("GLOBAL", "globals"),
     "GB_EXPERIENCE": ("GAMEBALANCE", "ExperienceTable"),
     "GB_EXPERIENCE_ALT": ("GAMEBALANCE", "ExperienceTableAlt"),
@@ -345,6 +352,11 @@ LOCALIZED_ROLE_NAMES = {
         "CONSOLE_PARAGON_UI": "X1_ConsoleParagon",
     },
     "TUTORIAL": {
+        # Enchanting uses separate property-list, confirm, and repeat tutorials.
+        "HEARTH_UNLOCKED": "StoneOfRecallCollected",
+        "ENCHANT_ITEM_AFFIX_LIST": "X1_EnchantHelpProperty",
+        "ENCHANT_ITEM_BUTTON": "X1_EnchantHelpPay",
+        "ENCHANT_ITEM_REPLACE": "X1_EnchantPropertyRepeat",
         "MINIMAP_PING": "MinimapQuestMarker",
         "CLICK_TO_MOVE": "LeftClickToMove",
         "PASSIVE_SKILLS": "PassiveSkillList",
@@ -516,6 +528,15 @@ PRESENTATION_ROLE_NAMES = {
         "MAIL_LEGENDARY_GIFT_RECEIVED": "X1_Console_UI_Gift_Legendary",
     },
     "PARTICLE": {
+        # Flippies and RActors attach these particles for the corresponding actions.
+        "FLIPPY_DEFAULT": "g_Flippy",
+        "SHRINE": "ExperienceShine_Impact",
+        "IDENTIFY": "g_Player_Indentify",
+        "WARP_IN_WAYPOINT": "g_Actor_UsedWaypoint",
+        "QUESTINFO_GOSSIP": "NPC_isTalking",
+        "HQ_HOT_COLD_SUPERHOT": "p2_HQ_hotCold_buff_superClose_actor",
+        "FULLSCREEN_DEATH": "g_PlayerDied",
+        "DUNGEONFINDER_PROGRESS_UI_FX": "DungeonFinger_progressBar_sparks",
         "HEAL": "G_Actor_Healed_Residue",
         "TALKING": "NPC_IsTalking",
         "HQ_HOT_COLD_COLD": "p2_HQ_HotCold_Buff_Cold",
@@ -585,6 +606,28 @@ PRESENTATION_ROLE_NAMES = {
         "CORPSE_FOR_NECROMANCER": "p6_Necro_Corpse_Flesh",
     },
     "EFFECTGROUP": {
+        # Presentation roles selected by actor state and server effects.
+        "ACTOR_GAINED_ESSENCE": "g_actor_gainedMana",
+        "TWINKLE_COLLECTIBLE": "itemFlippy_devilsHand_med",
+        "BANNERSELECT": "bannerSelect_highlight",
+        "CURSED": "Actor_Cursed_AmpDamage",
+        "CHARMED": "actor_isConfused",
+        "WEBBED": "master_webbed_fxSwitch",
+        "LIGHTNING_SHIELD": "goatman_shaman_lightningShield",
+        "TAUNT": "Barbarian_tauntMonster",
+        "SHRINE_DESECRATED": "actor_shrine_buff",
+        "HEADSTONE_OPERATED": "playerHeadstone_click",
+        "BUSY": "Player_Busy",
+        "POWERUP_GLOBE_PICKED_UP": "x1_powerUp_playerAcquired_attract",
+        "PORTALMONSTER_BURROWED": "x1_portalGuardian_preSpawn_ground_model",
+        "LEAPERANGEL_FIREBLADES": "x1_leaperAngel_bladeGlow",
+        "SHADOWCLONE_SPAWN": "diablo_shadowclones_spawn",
+        "CONSOLE_HERO_WAYPOINT_HC": "Console_Waypoint_Hardcore_FX",
+        "VENDOR": "NPC_isVendor",
+        "WARP_IN_COMPANION": "companionWarp",
+        "COSMETIC_PET_WARP_OUT": "townPortal_pet_depart",
+        "UPSCALE_BUFF_ACTIVE": "x1_Sidekick_buffApply",
+        "UPSCALE_BUFF_REMOVED": "x1_Sidekick_buff_end",
         "STUNNED": "Master_Stunned_FXSwitch",
         "HITFLASH_DEFAULT": "G_HitFlash",
         # sGetTwinkleEffect dispatches these rarity roles independently. Use
@@ -639,6 +682,9 @@ PRESENTATION_ROLE_NAMES = {
         "CONSOLE_EQUIPMENT_MANAGER_EMPTY_LOADOUT": "Console_EquipmentManager_EmptySlot_LoadoutObserver",
     },
     "POWER": {
+        # The scroll and initial Fallen summon use dedicated script powers.
+        "USE_HEARTH_SCROLL": "Hearth",
+        "FALLEN_SUMMON_ONSPAWN": "Summon_Fallen_OnSpawn",
         "DEMON_DROPPOD": "CoreElite_DropPod",
         "EASTER_EGG_WORLD": "Easter_Egg_World_Buff",
         "ARCHON": "Wizard_Archon",
@@ -694,6 +740,12 @@ def presentation_spellings(group, role):
             failure = "_Fail" if gem[1] else ""
             return [f"X1_Tiered_Rifts_Gem_UI_Upgrade{failure}_FX_{gem[2]}"]
     if group == "EFFECTGROUP":
+        if burst := re.fullmatch(r"(SNAKEMAN|ELECTRICEEL)_ELECTRIC_BURST", role):
+            species = "Snakeman" if burst[1] == "SNAKEMAN" else "ElectricEel"
+            return [species + "_caster_lightNova"]
+        if fanfare := re.fullmatch(r"(LEADERBOARD|SEASON)_FANFARE_(FRONT|BACK)", role):
+            variant = "red" if fanfare[1] == "LEADERBOARD" else "Season"
+            return [f"p1_Achievement_toast_{fanfare[2].lower()}_UI_{variant}"]
         if orb := re.fullmatch(r"(NORMAL_LOOT_RUN|TIERED_LOOT_RUN|CHALLENGE_RIFT)_ORB_PICKUP(_ATTRACTOR)?", role):
             stem = {"NORMAL_LOOT_RUN": "p1_Rifts", "TIERED_LOOT_RUN": "p1_Tiered_Rifts",
                     "CHALLENGE_RIFT": "Challenge_Rifts"}[orb[1]]
@@ -769,6 +821,8 @@ PROGRESSION_ROLE_NAMES = {
         "DUNGEON_FINDER_PYLONS": "X1_Clicky_LR_Shrines_TieredRift",
     },
     "ADVENTURE": {
+        # The adventure marker anchors the normal Rift portal.
+        "DUNGEON_FINDER_PORTAL_LOCATION": "X1_OpenWorld_LootRunPortal",
         "DUNGEON_FINDER_BOSS_LOCATION": "X1_LR_Boss_Location",
     },
     "CONVERSATION": {
@@ -809,6 +863,14 @@ PROGRESSION_ROLE_NAMES = {
         "ANNIVERSARY_DIABLO": "p43_D1_Boss_Diablo",
     },
     "ACTOR": {
+        # These UI props are separate actors from their effects and observers.
+        "PVP_UI_BANNER": "PvP_Banner_A",
+        "ACHIEVEMENT_FANFARE_EMITTER": "Achievement_toast_UI",
+        "EQUIPMENT_MANAGER_NPC": "EquipmentManagerTest",
+        "PORTAL_WHIMSEYWHIRE": "p1_Portal_Tentacle_goblin",
+        "CONSOLE_AVENGER_EXIT_PORTAL": "c2_Avenger_portal_Teleport",
+        "COW_GOBLIN": "treasureGoblin_Anniversary_Event",
+        "FRONTEND_HERO_WAYPOINT_CHALLENGE": "BattlenetGameSettings_ChallengeRifts_Pedestal",
         "STASH": "Player_Shared_Stash",
         # The actor's Gizmo Type tag is LOOTRUN_SWITCH, distinct from the
         # challenge obelisk and the cosmetic actor used by the console UI.
@@ -827,6 +889,10 @@ PROGRESSION_ROLE_NAMES = {
         "KEY_WARDEN_A2": "DuneDervish_B_Unique_Uber",
         "KEY_WARDEN_A3": "MorluSpellcaster_A_Unique_Uber",
         "KEY_WARDEN_A4": "TerrorDemon_A_Unique_Uber",
+    },
+    "AISTATE": {
+        # The console attacker cap transitions to the merge state.
+        "CONSOLE_ATTACKER_CAP_REACHED": "Console_Attacker_Cap_Merge",
     },
 }
 
@@ -887,10 +953,6 @@ def group_and_spellings(key, groups):
         return "ACTOR_SNO", ["Spore"]
     if key in {"MONSTER_ENTANGLING_ROOTS", "MONSTER_ZOMBIE_CRAWLER_A"}:
         return "ACTOR_SNO", [key.removeprefix("MONSTER_")]
-    if key == "MONSTER_POWER_PROXY_SEEKER":
-        # No typed callsite for this enum. Do not bind it to the same-named
-        # monster definition just because the symbol starts with MONSTER.
-        return None, []
     if rift := re.fullmatch(r"(WORLD|LEVELAREA)_DUNGEON_FINDER_LEVEL_(0[1-9]|10)", key):
         # SQuests Rifts use an identically named world and level area per floor;
         # keeping the resource kind prevents swapping the two IDs.
