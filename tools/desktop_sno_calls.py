@@ -1080,6 +1080,24 @@ def exclusion(symbol):
         return "different console platform"
     if "JOYCON" in words:
         return "no single-Joy-Con controls"
+    # The console HUD uses the distinct _CONSOLE effects for every rift/projectile variant.
+    if re.fullmatch(r"PARTICLE_(?:NORMAL|TIERED|CHALLENGE)_RIFT_ORB_PICKUP_UI_FX(?:_[BC])?", symbol):
+        return "PC rift progress effect; console HUD uses its own variants"
+    # The client UI still uses the PVP and _CONSOLE tip lists; only the
+    # PC campaign/expansion/trial variants have no consumer on this path.
+    if re.fullmatch(r"STRINGLIST_LOADSCREEN_TIPS_(?:(?:X1_)?(?:ALWAYS|LOW_LEVEL|MAX_LEVEL)|FREE_TO_PLAY)", symbol):
+        return "PC load screen; desktop uses the console tip lists"
+    # InputNX64's cursor setter is empty. Recomp's mouse mod uses the host
+    # pointer rather than the original PC hardware cursor texture sets.
+    if re.fullmatch(
+            r"TEXTURE_(?:DEFAULT(?:_CLASSIC)?|IDENTIFY|DYE|NEED_TARGET|ATTACK|ACTION(?:_CLASSIC)?|"
+            r"VENDOR|CHAT|CANT_CHAT|RESIZE_(?:VERTICAL|HORIZONTAL|DIAGONAL_LEFT|DIAGONAL_RIGHT)|"
+            r"CLOSED_HAND|OPEN_HAND|SALVAGE|REPAIR|ENCHANT)(?:_LARGE)?_CURSOR", symbol):
+        return "PC hardware cursor; desktop uses the host pointer"
+    if symbol.startswith("OBSERVER_STORE_"):
+        return "PC store observer; this offline profile has no store view"
+    if re.fullmatch(r"OBSERVER_WHATSNEW_(?:SMALL|MEDIUM_01|MEDIUM_02|BIG|NIGHTMARE|GHOST)_PET", symbol):
+        return "PC What's New observer; keep the console pet observer"
     return None
 
 
