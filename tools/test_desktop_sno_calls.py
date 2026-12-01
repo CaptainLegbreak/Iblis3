@@ -162,6 +162,21 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.Catalog(entries, groups).match(group, probes)[0], "p2_HQ_ZoltunKulle")
         self.assertIsNone(sno.Catalog(entries[1:], groups).match(group, probes)[0])
 
+    def test_linked_portals_and_chests_do_not_bind_similar_types(self):
+        groups = {1: "WORLD_SNO", 2: "TREASURECLASS_SNO", 3: "ACTOR_SNO", 4: "MONSTER_SNO"}
+        examples = [
+            ("UBER_BOSS_WORLD_04", "WORLD_SNO", "A4dun_Uber_Diablo_ShadowRealm_01"),
+            ("TREASURECLASS_RESPLENDENT_CHEST", "TREASURECLASS_SNO", "LootClicky_Type5_10_minute"),
+            ("MONSTER_SPORE_POD", "ACTOR_SNO", "Spore"),
+        ]
+        catalog = sno.Catalog([(1, "Uber_BossWorld3"), (4, "SporePod")], groups)
+        for key, group, name in examples:
+            with self.subTest(role=key):
+                actual_group, probes = sno.group_and_spellings(key, groups)
+                self.assertEqual(actual_group, group)
+                self.assertIn(name, probes)
+                self.assertIsNone(catalog.match(group, probes, allow_version=True)[0])
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")

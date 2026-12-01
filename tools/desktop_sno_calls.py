@@ -260,6 +260,11 @@ ROLE_ALIASES = {
     "CHALLENGE_RIFTS_REWARD_TREASURE_CLASS": ("TREASURECLASS", "ChallengeRiftRewardBag"),
     "CHALLENGE_RIFTS_REWARD_BAG": ("ACTOR", "ChallengeRiftCache"),
     "ZK_CUBE_INTRO_CONVERSATION": ("CONVERSATION", "p3_ZoltunKulle_Intro"),
+    "END_GAME_CONVERSATION_VANILLA": ("CONVERSATION", "Heaven_AurielTyrael_End"),
+    "END_GAME_CONVERSATION_X1": ("CONVERSATION", "X1_Fortress_MalthaelDead"),
+    # Unlike Uber_Portal0–2, Portal3's actor boss-encounter tag is Uber_Diablo.
+    # Its BossEncounterDefinition.arrWorlds names the separate Diablo arena.
+    "UBER_BOSS_WORLD_04": ("WORLD", "A4dun_Uber_Diablo_ShadowRealm_01"),
     "SUBOBJECT_LIGHTMAP_TEXTURE": ("TEXTURE", "Default_Lightmap"),
     "SUBOBJECT_PMA_MASK_TEXTURE": ("TEXTURE", "Default_PMA_Mask"),
     "SUBOBJECT_PROJECTED_LAYER_SHADER": ("SHADER", "Projected_Layer_PMA"),
@@ -694,13 +699,31 @@ PROGRESSION_ROLE_NAMES = {
         "DUNGEON_FINDER_HUB": "X1_LR_HubWorld",
         "DUNGEON_FINDER_BOSS_PATH": "X1_LR_PathToTheBoss",
         "ACT_3_HUB": "A3_Dun_Keep_Hub",
+        # These are the level areas referenced by the serialized final-phase
+        # Diablo arena and the Malthael encounter's arena world.
+        "END_GAME_VANILLA": "A4_dun_Diablo_Arena_Phase3",
+        "END_GAME_X1": "X1_Malthael_Boss_Arena",
     },
     "QUEST": {
         "DYNAMIC": "X1_OpenWorld_Quest",
+        "DUNGEONFINDER_TIERED": "X1_LR_TieredRift",
         "WEEKLY_CHALLENGE": "p2_LR_WeeklyChallenge",
     },
     "ENCOUNTER": {
         "DUNGEON_FINDER_BOSS": "X1_LR_Boss_All",
+        # The encounter's only positively weighted actor is the pylon marker.
+        # The ordinary Rift shrine table also contains standard shrines.
+        "DUNGEON_FINDER_PYLONS": "X1_Clicky_LR_Shrines_TieredRift",
+    },
+    "ADVENTURE": {
+        "DUNGEON_FINDER_BOSS_LOCATION": "X1_LR_Boss_Location",
+    },
+    "CONVERSATION": {
+        # Vendor response selected by loot rarity after purchase (item2);
+        # item1 is a different conversation, not a fallback.
+        "BOUGHT_RANDOM_ITEM_BAD": "X1_OpenWorld_RandomItem2",
+        "BOUGHT_RANDOM_ITEM_RARE": "X1_OpenWorld_RandomItem2_Rare",
+        "BOUGHT_RANDOM_ITEM_LEGENDARY": "X1_OpenWorld_RandomItem2_Legendary",
     },
     "SCRIPT": {
         "CONDUCTOR_START_ON_ACTOR_SPAWNED": "GenericConductorStartOnActorSpawned",
@@ -716,6 +739,9 @@ PROGRESSION_ROLE_NAMES = {
         "AVENGER_REWARD": "Avenger",
         "PLAYER_GIFT_RARE": "Gift_Rare",
         "PLAYER_GIFT_LEGENDARY": "Gift_Legendary",
+        # Rare chest actors across all five acts reference this same class
+        # through TAG_ACTOR_GIZMO_TREASURE_CLASS, which Loot.cpp compares.
+        "RESPLENDENT_CHEST": "LootClicky_Type5_10_minute",
     },
     "BOSS_ENCOUNTER": {
         "MALTHAEL": "X1_Fortress_MalthaelFight",
@@ -731,6 +757,10 @@ PROGRESSION_ROLE_NAMES = {
     },
     "ACTOR": {
         "STASH": "Player_Shared_Stash",
+        # The actor's Gizmo Type tag is LOOTRUN_SWITCH, distinct from the
+        # challenge obelisk and the cosmetic actor used by the console UI.
+        "RIFT_OBELISK": "X1_OpenWorld_LootRunObelisk_B",
+        "WEREWOLF_BLACK": "p6_Werewolf_Black",
         "BLACKSMITH": "PT_Blacksmith",
         "JEWELER": "PT_Jeweler",
         "MYSTIC": "PT_Mystic",
@@ -783,9 +813,11 @@ def group_and_spellings(key, groups):
         group, name = ROLE_ALIASES[key]
         return group + "_SNO", [name]
     # These MONSTER slots name an actor, not its monster definition. SpellEffect
-    # passes the first two to a summon helper; SanctuaryBrains constructs the
-    # last one as SNOName(ACTOR_SNO,...).
-    if key in {"MONSTER_SPORE_POD", "MONSTER_ENTANGLING_ROOTS", "MONSTER_ZOMBIE_CRAWLER_A"}:
+    # uses a summon helper and SanctuaryBrains constructs SNOName(ACTOR_SNO,...).
+    if key == "MONSTER_SPORE_POD":
+        # The summon helper consumes an Actor: Spore links to Monster SporePod.
+        return "ACTOR_SNO", ["Spore"]
+    if key in {"MONSTER_ENTANGLING_ROOTS", "MONSTER_ZOMBIE_CRAWLER_A"}:
         return "ACTOR_SNO", [key.removeprefix("MONSTER_")]
     if key == "MONSTER_POWER_PROXY_SEEKER":
         # No typed callsite for this enum. Do not bind it to the same-named
