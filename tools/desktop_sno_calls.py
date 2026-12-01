@@ -209,6 +209,9 @@ ROLE_ALIASES = {
     "TEXTURE_CONV_DLG_MIDDLE": ("TEXTURE", "TopMenuTile_Middle"),
     "TEXTURE_FOLLOWER_MIDDLE": ("TEXTURE", "FollowerSwap_Tile_Middle"),
     "TEXTURE_BANNER_NAMEPLATE_SHAPE": ("TEXTURE", "Banner_Nameplate_Shape_01"),
+    # CPlayer uses an independent blank pattern for nameplates. PS4 has
+    # the blank banner pattern without the original _main variant.
+    "TEXTURE_BANNER_NAMEPLATE_PATTERN": ("TEXTURE", "Banner_Basic_Pattern_Empty"),
     "OBSERVER_BATTLENET_MAINSCREEN_BLIZZCON": ("OBSERVER", "BattleNet_MainScreen_Demo_Observer"),
     "PLAYER_TITLES": ("STRINGLIST", "PlayerTitles"),
     "GLOBALS": ("GLOBAL", "globals"),
@@ -1272,6 +1275,8 @@ def build(root, catalog, origin):
             continue
         if key == "SHADER_SPRITE_DEFAULT" and normal(name) == "spritetransparent":
             out.append("    // Desktop substitute: standard transparent sprite shader for the default 2D draw.")
+        if key == "TEXTURE_BANNER_NAMEPLATE_PATTERN":
+            out.append("    // Desktop substitute: PS4's blank banner pattern for nameplates.")
         if key == "TEXTURE_FONTICONS_CONSOLE" and normal(name) == "2duifonticonsps4":
             out.append("    // Desktop PS4 asset profile uses the glyph atlas in that catalog.")
         if key.startswith("ACTOR_FRONTEND_NECROMANCER_") and not name.casefold().endswith("_frontend"):
