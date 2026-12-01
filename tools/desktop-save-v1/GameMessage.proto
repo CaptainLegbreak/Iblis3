@@ -1,0 +1,94 @@
+// Desktop v1: only the local client/server messages called by this source.
+// Field numbers are local to the desktop build, not console or online protocol IDs.
+syntax = "proto2";
+package D3.GameMessage;
+
+import "Account.proto";
+import "Achievements.proto";
+import "HeroCommon.proto";
+import "OnlineService.proto";
+
+message TutorialState {
+  optional bytes seen_tutorials = 100;
+}
+
+message PlayerBanner {
+  optional int32 player_index = 100;
+  optional .D3.Account.BannerConfiguration banner = 101;
+}
+
+message TutorialMessage {
+  optional int32 tutorial_sno = 100;
+  optional string ui_anchor_name = 101;
+  optional uint32 actor_id = 102;
+}
+
+message AchievementsAwardedConsole {
+  optional uint32 achievement_set = 100;
+  optional int32 player_index = 101;
+  repeated uint64 achievements = 102;
+}
+
+message AchievementsCriteriaUpdateConsole {
+  message Criteria {
+    optional uint32 id = 100;
+    optional bool deleted = 101;
+    optional uint32 quantity = 102;
+  }
+  optional uint32 achievement_set = 100;
+  repeated Criteria criteria = 101;
+}
+
+message AchievementsGetSnapshot {
+  optional .D3.OnlineService.GameAccountHandle game_account_id = 100;
+}
+
+message AchievementsSnapshot {
+  optional .D3.OnlineService.GameAccountHandle game_account_id = 100;
+  optional .D3.Achievements.Snapshot snapshot = 101;
+  optional int32 error_code = 102;
+}
+
+message RiftEndScreenConsolePlayerInfo {
+  optional string player_name = 100;
+  optional int32 hero_gbid_class = 101;
+  optional uint32 hero_flags = 102;
+  optional int32 hero_level = 103;
+  optional int32 alt_level = 104;
+  optional .D3.Hero.VisualEquipment hero_visual_equipment = 105;
+}
+
+message RiftEndScreenInfo {
+  optional int32 rift_tier = 100;
+  optional bool success = 101;
+  optional int32 completion_time_ms = 102;
+  optional int64 xp_reward = 103;
+  optional int32 gold_reward = 104;
+  optional bool is_from_cheat = 105;
+  optional bool new_personal_best = 106;
+  optional int32 challenge_rift_reward_gbid = 107;
+  optional int32 challenge_rift_time_to_beat_ms = 108;
+  optional int32 challenge_rift_reward_state = 109;
+  optional uint32 challenge_rift_number = 110;
+  optional .D3.Account.BannerConfiguration banner_configuration = 111;
+  repeated RiftEndScreenConsolePlayerInfo console_player_info = 112;
+  optional int32 console_num_participants = 113;
+}
+
+// The receive path parses this message but does not read its contents.
+message RiftEndScreenAddParticipants {}
+
+message RiftStartPreloadingLeaderBoardData {
+  optional int32 num_participants = 100;
+  optional int32 rift_tier = 101;
+  optional int32 completion_time_ms = 102;
+}
+
+message UnlockedDyesData {
+  repeated int32 dye_gbids = 100;
+}
+
+// The offline handlers parse these messages but do not access any fields.
+message MailContents {}
+message MailOperation {}
+message MailOperationResponse {}

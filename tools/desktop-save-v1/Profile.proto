@@ -1,0 +1,85 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Profile;
+
+import "HeroCommon.proto";
+
+message KillerInfo {
+  optional sint32 sno_killer = 100 [default = -1];
+  optional sint32 rarity = 101;
+  repeated sint32 rare_name_gbids = 102;
+}
+
+message ClassInfo {
+  optional sint32 highest_level = 100;
+  optional uint64 playtime = 101;
+  optional sint32 deprecated_highest_difficulty = 102;
+}
+
+message HeroMiniProfile {
+  optional uint64 hero_id = 100;
+  optional string hero_name = 101;
+  optional sint32 hero_level = 102;
+  optional sint32 hero_gbid_class = 103 [default = -1];
+  optional uint32 hero_flags = 104;
+  optional .D3.Hero.VisualEquipment hero_visual_equipment = 105;
+}
+
+message HeroProfile {
+  optional uint64 monsters_killed = 100;
+  optional uint64 elites_killed = 101;
+  optional uint64 gold_collected = 102;
+  optional uint64 death_time = 103;
+  optional KillerInfo killer_info = 104;
+}
+
+message AccountProfile {
+  optional sint32 highest_level = 100;
+  optional sint32 highest_hardcore_level = 101;
+  optional sint32 deprecated_highest_difficulty = 102;
+  repeated HeroMiniProfile heroes = 103;
+  optional uint64 monsters_killed = 104;
+  optional uint64 hardcore_monsters_killed = 105;
+  optional uint64 elites_killed = 106;
+  optional uint64 gold_collected = 107;
+  optional uint32 loot_runs_completed = 108;
+  optional sint32 season_journey_rank = 109;
+  optional sint32 highest_boss_difficulty_1 = 110;
+  optional sint32 highest_boss_difficulty_2 = 111;
+  optional sint32 highest_boss_difficulty_3 = 112;
+  optional sint32 highest_boss_difficulty_4 = 113;
+  optional sint32 highest_boss_difficulty_5 = 114;
+  optional ClassInfo class_barbarian = 115;
+  optional ClassInfo class_crusader = 116;
+  optional ClassInfo class_demonhunter = 117;
+  optional ClassInfo class_monk = 118;
+  optional ClassInfo class_necromancer = 119;
+  optional ClassInfo class_witchdoctor = 120;
+  optional ClassInfo class_wizard = 121;
+}
+
+message SkillWithRune {
+  optional sint32 skill = 100 [default = -1];
+  optional sint32 rune_type = 101 [default = -1];
+}
+
+message SkillsWithRunes {
+  repeated SkillWithRune runes = 100;
+}
+
+message ParagonPointAllocation {
+  optional sint32 slot = 100;
+  optional sint32 points = 101;
+}
+
+message ParagonPointAllocations {
+  repeated ParagonPointAllocation category = 100;
+}
+
+message PassiveSkills {
+  repeated sint32 sno_traits = 100;
+}
+
+message LegendaryPowers {
+  repeated sint32 powers = 100;
+}

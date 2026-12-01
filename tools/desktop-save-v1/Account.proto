@@ -1,0 +1,178 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Account;
+
+import "Achievements.proto";
+import "AttributeSerializer.proto";
+import "ChallengeRifts.proto";
+import "CosmeticItems.proto";
+import "GameBalance.proto";
+import "ItemCrafting.proto";
+import "Items.proto";
+import "OnlineService.proto";
+
+message BannerConfiguration {
+  optional uint32 banner_shape = 100;
+  optional uint32 pattern = 101;
+  optional uint32 sigil_main = 102;
+  optional uint32 sigil_accent = 103;
+  optional uint32 sigil_placement = 104;
+  optional uint32 background_color = 105;
+  optional uint32 pattern_color = 106;
+  optional uint32 sigil_color = 107;
+  optional uint32 epic_banner = 108;
+  optional bool use_sigil_variant = 109;
+}
+
+message Digest {
+  // Desktop digest bit indices. Callers store flags as 1u << index.
+  enum Flags {
+    ADVENTURE_MODE_TUTORIAL_PLAYED = 0;
+    ADVENTURE_MODE_UNLOCKED_DEPRECATED = 1;
+    HARDCORE_ADVENTURE_MODE_UNLOCKED_DEPRECATED = 2;
+    HARDCORE_MASTER_DIFFICULTY_UNLOCKED_DEPRECATED = 3;
+    HARDCORE_TORMENT_DIFFICULTY_UNLOCKED_DEPRECATED = 4;
+    MASTER_DIFFICULTY_UNLOCKED_DEPRECATED = 5;
+    PARAGON_100_VANILLA_FEAT = 6;
+    TORMENT_DIFFICULTY_UNLOCKED_DEPRECATED = 7;
+  }
+  optional uint32 version = 100;
+  optional uint32 flags = 101;
+  optional BannerConfiguration banner_configuration = 102;
+  optional .D3.OnlineService.EntityId last_played_hero_id = 103;
+  optional uint32 season_id = 104;
+  optional bool completed_solo_rift = 105;
+  optional .D3.ChallengeRifts.AccountData challenge_rift_account_data = 106;
+  optional uint64 guild_id = 107;
+}
+
+message ConsoleRandomTransmuteSeed {
+  optional sint32 item_slot_key = 100;
+  optional uint32 random_item_carry = 101;
+  optional uint32 random_item_seed = 102;
+}
+
+message ConsoleRandomTransmuteSeedList {
+  repeated ConsoleRandomTransmuteSeed console_random_transmute_seed = 100;
+}
+
+message ConsolePartitionData {
+  message SeasonalRolloverItem {
+    optional .D3.Items.SavedItem item = 100;
+    optional uint64 create_time = 101;
+  }
+  repeated SeasonalRolloverItem seasonal_rollover_item = 100;
+  optional ConsoleRandomTransmuteSeedList console_random_transmute_seed_list = 101;
+  repeated sint32 seasonal_gift_gbids_redeemed = 102;
+  repeated uint32 seasonal_gift_gbids_redeemed_set = 103;
+}
+
+message AccountPartition {
+  optional uint32 partition_id = 100;
+  optional sint32 alt_level = 101;
+  optional uint32 flags = 102;
+  optional .D3.Items.ItemList items = 103;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 104;
+  optional .D3.ItemCrafting.CrafterSavedData crafter_data = 105;
+  optional .D3.Items.CurrencySavedData currency_data = 106;
+  optional .D3.OnlineService.ItemId gold_id_deprecated = 107;
+  optional ConsolePartitionData console_partition_data = 108;
+  optional uint64 accepted_license_bits = 109;
+  optional bytes stash_icons = 110;
+}
+
+message AvengerVictim {
+  optional sint32 gbid_class = 100 [default = -1];
+  optional bool is_female = 101;
+}
+
+message Avenger {
+  optional sint32 affix_bucket = 100;
+  optional string avenger_name = 101;
+  optional uint64 sent_from = 102;
+  repeated AvengerVictim victims = 103;
+}
+
+message AvengerData {
+  optional Avenger avenger_friends = 100;
+  optional Avenger avenger_solo = 101;
+}
+
+message ConsoleChallengeRiftPersonalBest {
+  optional uint64 id = 100;
+  optional uint64 score = 101;
+  optional uint64 timestamp = 102;
+}
+
+message ConsoleChallengeRiftReward {
+  optional sint32 challenge_rift = 100;
+  optional uint64 create_time = 101;
+  repeated .D3.Items.SavedItem items = 102;
+  optional uint32 season_earned = 103;
+}
+
+message ConsoleData {
+  optional AvengerData avenger_data = 100;
+  optional .D3.Achievements.Snapshot achievement_snapshot = 101;
+  repeated ConsoleChallengeRiftReward challenge_rift_reward = 102;
+  repeated ConsoleChallengeRiftPersonalBest challenge_rift_personal_best = 103;
+  optional sint32 challenge_rift_personal_best_rift_number = 104;
+  optional uint64 nfp_default_time = 105;
+  optional uint64 nfp_goblin_time = 106;
+  optional uint64 legacy_license_bits = 107;
+  optional uint32 leaderboard_heal_achievements = 108;
+  repeated uint64 leaderboard_heal_conquests = 109;
+  optional bool has_bnet_account = 110;
+  optional uint32 console_cube_base_seed = 111;
+  optional uint32 progress = 112;
+  optional uint32 version_required = 113;
+}
+
+message DeliveredAchievementReward {
+  optional uint64 achievement_id = 100;
+  optional uint32 set_id = 101;
+  optional uint32 id = 102;
+}
+
+message DeliveredRewards {
+  repeated DeliveredAchievementReward achievement_reward = 100;
+  repeated uint64 legacy_achievements_to_deliver = 101;
+  optional uint64 entitled_reward_license_bits = 102;
+}
+
+message Consumable {
+  optional uint32 license_id = 100;
+  optional uint64 license_instance_id = 101;
+  optional uint64 consume_time = 102;
+  optional uint64 revoke_time = 103;
+  optional uint32 data_persist_flags = 104;
+  optional sint32 quantity = 105;
+  optional uint64 transaction_id = 106;
+  optional uint32 type = 107;
+}
+
+message Consumables {
+  repeated Consumable consumed_licenses = 100;
+}
+
+message SavedDefinition {
+  optional uint32 version = 100;
+  optional Digest digest = 101;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 102;
+  repeated AccountPartition partitions = 103;
+  optional .D3.Items.CurrencySavedData account_wide_currency_data = 104;
+  optional .D3.CosmeticItems.CosmeticItemSavedData account_wide_cosmetic_item_data = 105;
+  optional .D3.GameBalance.BitPackedGbidArray account_wide_transmog_data = 106;
+  optional ConsoleData console_data = 107;
+  optional Consumables consumables = 108;
+  optional DeliveredRewards delivered_rewards = 109;
+  optional .D3.ItemCrafting.CrafterSavedData deprecated_crafter_normal_data = 110;
+  optional bytes seen_tutorials = 111;
+  optional uint32 num_public_games_no_kick = 112;
+  optional uint32 num_vote_kicks_initiated = 113;
+  optional uint32 num_vote_kicks_participated_in = 114;
+  optional uint32 times_vote_kicked = 115;
+  optional bytes deprecated_stash_icons_normal = 116;
+  optional bytes deprecated_stash_icons_hardcore = 117;
+  optional .D3.AttributeSerializer.SavedAttributes deprecated_saved_attributes_hardcore = 118;
+}

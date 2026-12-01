@@ -1,0 +1,19 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.ItemCrafting;
+
+import "GameBalance.proto";
+
+message CrafterData {
+  optional sint32 level = 100;
+  repeated sint32 recipes = 101;
+  optional bytes recipes_bitfield = 102;
+  optional sint32 bitfield_leading_null_bytes = 103;
+  optional uint64 cooldown_end = 104;
+}
+
+message CrafterSavedData {
+  repeated CrafterData crafter_data = 100;
+  optional .D3.GameBalance.BitPackedGbidArray transmog_data = 101;
+  optional .D3.GameBalance.BitPackedGbidArray extracted_legendaries_data = 102;
+}

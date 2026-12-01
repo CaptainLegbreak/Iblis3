@@ -1,0 +1,14 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.GameBalance;
+
+message Handle {
+  optional sint32 gbid = 100 [default = -1];
+  optional sint32 game_balance_type = 101 [default = -1];
+}
+
+message BitPackedGbidArray {
+  repeated sint32 elements = 100;
+  optional bytes bitfield = 101;
+  optional uint32 bitfield_leading_null_bytes = 102;
+}

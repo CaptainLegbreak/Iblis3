@@ -5,6 +5,7 @@
   python3 tools/bootstrap_game_data.py --raw-tables 2.7.7       # later version: RAW_TABLES only
   python3 tools/bootstrap_game_data.py --raw-tables 2.7.7 --check
   python3 tools/bootstrap_game_data.py --only 2.7.7 [GAME_2_7_7_DIR]   # no 2.6.2 dump at all
+  python3 tools/bootstrap_game_data.py --no-switch PS4_METADATA_DIR --protoc /path/to/protoc-2.6.0
 
 For a later version (--version, default tools/config.toml) the 2.6.2 includes are generated and
 verified first; the version then replaces the includes it changed (RAW_TABLES, lua_tables.inc,
@@ -501,6 +502,13 @@ def main():
                         help="generate every include from data/VERSION/main.elf alone, with no 2.6.2 dump "
                              "(GAME, if given, is that version's folder; its exefs/main is converted when "
                              "main.elf is missing)")
+    parser.add_argument("--no-switch", action="store_true",
+                        help="generate desktop v1 inputs from PS4 metadata and source, not a console executable")
+    parser.add_argument("--desktop-preview", type=Path, metavar="OUT",
+                        help="write private preview outputs to OUT, not into the source tree")
+    parser.add_argument("--desktop-component", action="append",
+                        choices=("small", "tables", "sno", "lua", "attributes", "protobuf"),
+                        help="generate just this component in preview mode (repeatable)")
     parser.add_argument("--nso", type=Path, help="alternative location of the compressed NSO for setup")
     parser.add_argument("--objdump", default="llvm-objdump")
     compiler = parser.add_mutually_exclusive_group()
@@ -510,6 +518,32 @@ def main():
                           help="migrate previously generated private bindings with matching SHA-256 hashes")
     compiler.add_argument("--protoc-archive", type=Path, help="build from a local protobuf-2.6.0.tar.bz2 release archive")
     args = parser.parse_args()
+    if args.no_switch:
+        import desktop_bootstrap
+        if args.game is None:
+            parser.error("--no-switch requires the staged PS4 metadata folder")
+        if args.raw_tables or args.only or args.nso or args.version or args.bindings_from or args.check:
+            parser.error("--no-switch cannot be combined with an executable-derived bootstrap option")
+        if args.desktop_component and not args.desktop_preview:
+            parser.error("--desktop-component requires --desktop-preview")
+        components = args.desktop_component or desktop_bootstrap.COMPONENTS
+        try:
+            compiler_path = args.protoc
+            if "protobuf" in components:
+                if args.build_protoc or args.protoc_archive:
+                    compiler_path = str(build_protoc(ROOT / "build", args.protoc_archive))
+                if compiler_path and "/" in compiler_path:
+                    compiler_path = str(Path(compiler_path).resolve())
+                compiler_path = compiler_path or "protoc"
+            count = desktop_bootstrap.run(ROOT, args.game, compiler_path, args.desktop_preview, components)
+        except (ImportError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"Desktop game-data bootstrap failed: {error}\n")
+        print(f"{'Desktop preview' if args.desktop_preview else 'Desktop v1 bootstrap'}: {count} private files written.")
+        return
+    if args.desktop_preview or args.desktop_component:
+        parser.error("desktop preview options require --no-switch")
+    if (INCLUDES / ".desktop-v1").exists():
+        parser.error("this worktree has desktop v1 bindings; use a separate worktree for the Switch bootstrap")
     if args.raw_tables:
         raise SystemExit(write_raw_tables(args.raw_tables, args.check))
     if args.only:

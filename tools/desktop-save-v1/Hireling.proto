@@ -1,0 +1,16 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Hireling;
+
+message Info {
+  optional sint32 hireling_class = 100;
+  optional sint32 gbid_name = 101 [default = -1];
+  optional bool dead = 102;
+  repeated sint32 power_key_params = 103;
+}
+
+message SavedData {
+  optional sint32 active_hireling = 100;
+  optional uint32 available_hirelings_bitfield = 101;
+  repeated Info hirelings = 102;
+}

@@ -1,0 +1,98 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Hero;
+
+message VisualItem {
+  optional sint32 gbid = 100 [default = -1];
+  optional sint32 dye_type = 101;
+  optional sint32 effect_level = 102;
+  optional sint32 item_effect_type = 103;
+}
+
+message VisualCosmeticItem {
+  optional sint32 gbid = 100 [default = -1];
+}
+
+message VisualEquipment {
+  repeated VisualItem visual_item = 100;
+  repeated VisualCosmeticItem cosmetic_item = 101;
+}
+
+message QuestHistoryEntry {
+  optional sint32 sno_quest = 100 [default = -1];
+  optional sint32 highest_played_quest_step = 101 [default = -1];
+}
+
+message QuestRewardHistoryEntry {
+  optional sint32 sno_quest = 100 [default = -1];
+  optional sint32 step_uid = 101 [default = -1];
+  optional uint32 difficulty_flags = 102;
+  optional sint32 difficulty_deprecated = 103;
+}
+
+message QuestHistoryList {
+  repeated QuestHistoryEntry quest_history = 100;
+}
+
+message SavedQuest {
+  optional sint32 sno_quest = 100 [default = -1];
+  optional sint32 current_step_uid = 101 [default = -1];
+  repeated sint32 objective_state = 102;
+  repeated sint32 failure_condition_state = 103;
+}
+
+message SavedQuestList {
+  repeated SavedQuest saved_quest = 100;
+}
+
+message QuestRewardHistoryList {
+  repeated QuestRewardHistoryEntry quest_reward_history = 100;
+}
+
+message SavedConversations {
+  repeated sint32 sno_saved_conversations = 100;
+  optional bytes played_conversations_bitfield = 101;
+  optional bytes sno_saved_conversations_bitfield = 102;
+  optional sint32 bitfield_leading_null_bytes = 103;
+}
+
+message SavePointData_Proto {
+  optional sint32 sno_world = 100 [default = -1];
+  optional sint32 savepoint_number = 101;
+  optional bool creates_portal = 102;
+}
+
+message SkillWithRune {
+  optional sint32 sno_skill = 100 [default = -1];
+  optional sint32 rune_type = 101 [default = -1];
+}
+
+message SavedItemLink {
+  optional sint32 x = 100;
+  optional sint32 y = 101;
+}
+
+message LoadoutItem {
+  optional uint64 item_id_low = 100;
+  optional uint64 soul_shard_id_low = 101;
+  repeated sint32 gbid_sockets = 102;
+}
+
+message LoadoutPotion {
+  optional sint32 gbid_potion = 100 [default = -1];
+  optional uint64 item_id_low = 101;
+}
+
+message Loadout {
+  optional string name = 100;
+  optional sint32 tab_icon = 101;
+  repeated SkillWithRune active_skills = 102;
+  repeated LoadoutItem equipped_items = 103;
+  optional LoadoutPotion equipped_potion = 104;
+  repeated sint32 gbid_legendary_powers = 105;
+  repeated sint32 sno_traits = 106;
+}
+
+message EquipmentManagerData {
+  repeated Loadout loadouts = 100;
+}

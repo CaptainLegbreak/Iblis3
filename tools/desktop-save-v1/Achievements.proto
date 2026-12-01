@@ -1,0 +1,21 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Achievements;
+
+message AchievementUpdateRecord {
+  optional uint64 achievement_id = 100;
+  optional uint64 completion = 101;
+  optional uint32 achievement_set = 102;
+}
+
+message CriteriaUpdateRecord {
+  optional uint64 criteria_id_32_and_flags_8 = 100;
+  optional uint32 quantity_32 = 101;
+  optional uint32 achievement_set = 102;
+  optional uint32 start_time_32 = 103;
+}
+
+message Snapshot {
+  repeated AchievementUpdateRecord achievement_snapshot = 100;
+  repeated CriteriaUpdateRecord criteria_snapshot = 101;
+}

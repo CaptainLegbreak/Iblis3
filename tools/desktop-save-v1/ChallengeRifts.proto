@@ -1,0 +1,18 @@
+// Desktop save v1: authored from client, server and Recomp challenge-rift callers.
+syntax = "proto2";
+package D3.ChallengeRifts;
+
+import "HeroCommon.proto";
+
+message ChallengeData {
+  optional uint32 challenge_number = 100;
+  optional sint64 challenge_start_unix_time = 101;
+  optional sint64 challenge_last_broadcast_unix_time = 102;
+  optional sint64 challenge_end_unix_time_console = 103;
+  optional float challenge_nephalem_orb_multiplier = 104 [default = 1.0];
+}
+
+message AccountData {
+  optional uint32 last_challenge_reward_earned = 100;
+  optional .D3.Hero.SavedConversations saved_conversations = 101;
+}
