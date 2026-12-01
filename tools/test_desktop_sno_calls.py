@@ -135,6 +135,17 @@ class DirectoryTests(unittest.TestCase):
                            ("SUBOBJECT_PROJECTED_LAYER_SHADERMAP", "SHADERMAP_SNO")]:
             self.assertEqual(sno.group_and_spellings(key, groups), (group, ["Projected_Layer_PMA"]))
 
+    def test_round_minimap_and_crafter_do_not_select_other_variants(self):
+        groups = {1: "ACTOR_SNO", 2: "TEXTURE_SNO"}
+        self.assertEqual(sno.group_and_spellings("MINIMAP_TEXTURE_SIDEBAR_MASK", groups),
+                         ("TEXTURE_SNO", ["Minimap_Mask_Sidebar"]))
+        self.assertEqual(sno.group_and_spellings("MINIMAP_TEXTURE_SIDEBAR_MASK_ROUND", groups),
+                         ("TEXTURE_SNO", ["Minimap_Mask_Sidebar_Round"]))
+        entries = [(1, "p2_HQ_ZoltunKulle"), (1, "p2_HQ_ZoltunKulle_NPC")]
+        group, probes = sno.group_and_spellings("ACTOR_ZOLTUN_KULLE_ARTISAN", groups)
+        self.assertEqual(sno.Catalog(entries, groups).match(group, probes)[0], "p2_HQ_ZoltunKulle")
+        self.assertIsNone(sno.Catalog(entries[1:], groups).match(group, probes)[0])
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")

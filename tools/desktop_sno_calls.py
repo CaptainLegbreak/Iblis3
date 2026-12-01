@@ -230,9 +230,15 @@ ROLE_ALIASES = {
     "RACTOR_NEUTRAL_IRRADIANCE_TEXTURE": ("TEXTURE", "Neutral_Unlit_Irradiance"),
     "RING_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance_RingHUD"),
     "MINIMAP_SHADERMAP_MARKER": ("SHADERMAP", "Minimap_Marker"),
+    # UIMinimap branches explicitly on the round-rendering flag.
+    "MINIMAP_TEXTURE_SIDEBAR_MASK": ("TEXTURE", "Minimap_Mask_Sidebar"),
+    "MINIMAP_TEXTURE_SIDEBAR_MASK_ROUND": ("TEXTURE", "Minimap_Mask_Sidebar_Round"),
+    # The server validates this slot against the declared available skill kits.
+    "CONSOLE_UTILITY_KIT": ("SKILLKIT", "ConsoleUtility"),
     # WorldDefinition's blank environment and GfxShader's projected terrain
     # consume these typed default textures and shaders.
     "SUBOBJECT_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance"),
+    "SUBOBJECT_VIGNETTE_TEXTURE": ("TEXTURE", "Vignette"),
     "SUBOBJECT_PROJECTED_LAYER_SHADERMAP": ("SHADERMAP", "Projected_Layer_PMA"),
     "GEOMETRIC_SHAPES_NORMALMAP_TEXTURE": ("TEXTURE", "Geometric_Shapes_NM"),
     "RACTOR_DEAD_IRRADIANCE_TEXTURE": ("TEXTURE", "Dead_Irradiance"),
@@ -337,6 +343,7 @@ LOCALIZED_ROLE_NAMES = {
         "X1_SIDEKICK": "X1_ApprenticeMode",
         "X1_ELECTIVE_MODE_SET_BONUS": "ElectiveMode_X1_2",
         "X1_STASH_SEASON_ENDS": "X1_StashSeasonEnd",
+        "X1_SEASON_JOURNEY_REWARD": "ConsoleSeasonJourney",
         "X1_UPGRADEABLE_JEWEL_INVENTORY": "X1_LegendaryGemInventory",
         "CUBE_CUBE_POWER_DETAILS": "p3_KCube_PowerDetails",
         "CUBE_ESSENCE_OF_GEM": "EssenceOfGem",
@@ -389,6 +396,7 @@ PRESENTATION_ROLE_NAMES = {
         "TRANSMOG_ITEM": "X1_UI_Panel_Mystic_Transmog",
         "CONSOLE_MYSTIC_PROGRESS_BAR": "X1_Console_UI_Mystic_ProgressBar",
         "CONSOLE_SHARD_VENDOR_PROGRESS_BAR": "X1_Console_UI_ShardMerchant_ProgressBar",
+        "CONSOLE_JEWEL_UPGRADE_SELECT_GEM": "p1_Console_UI_Urshi_SelectGem",
         "CONSOLE_GAMESETTINGS_BACK": "X1_UI_Console_GameSettings_FocusBack",
         "CONSOLE_GAMESETTINGS_SHOULDER": "X1_UI_Console_GameSettings_ShoulderButtons",
         "CHAT_MESSAGE": "UI_Chat_Whisper_Alert",
@@ -535,6 +543,8 @@ PRESENTATION_ROLE_NAMES = {
         "CONSOLE_ARMORY_CURRENT_SELECTION_EQUIPPED": "Armory_EquippedArmorSet_AndSelected",
         "CONSOLE_ARMORY_EQUIPPED_ARMOR_SET": "Armory_EquippedArmorSet",
         "POWERED_IMPACT_MANA_FLASH": "Wizard_PoweredImpact_ManaGlobeFlash",
+        "CORRUPT_ANGEL_UNHOLY_SHIELD": "UnholyShield",
+        "HEALTH_GLOBE_PICKED_UP": "X1_HealthGlobe_PlayerIsHealed_Attract",
         "CLONED": "ClonedDefault",
         "STEALTHED": "G_Stealthed",
         "THORNS": "G_Thorns",
@@ -571,6 +581,7 @@ PRESENTATION_ROLE_NAMES = {
     },
     "OBSERVER": {
         "RIFT_END_SCREEN": "RiftEndScreenPreview",
+        "WHATSNEW_PET": "Console_WhatsNew_PetDefault_Observer",
         "CONSOLE_EQUIPMENT_MANAGER_EMPTY_LOADOUT": "Console_EquipmentManager_EmptySlot_LoadoutObserver",
     },
     "POWER": {
@@ -709,6 +720,9 @@ PROGRESSION_ROLE_NAMES = {
         "WRETCHED_QUEEN": "Unique_WretchedQueen",
         "BELIAL": "Belial_True_Form",
         "URZAEL": "X1_Urzael_Boss",
+        # Izual's PS4 boss encounter links to the arena actor, whose typed
+        # snoMonster reference (rather than actor filename) names this slot.
+        "IZUAL": "BigRed_Izual",
         "ANNIVERSARY_DIABLO": "p43_D1_Boss_Diablo",
     },
     "ACTOR": {
@@ -716,6 +730,9 @@ PROGRESSION_ROLE_NAMES = {
         "BLACKSMITH": "PT_Blacksmith",
         "JEWELER": "PT_Jeweler",
         "MYSTIC": "PT_Mystic",
+        # The plain actor, not the _NPC variant, has the crafter-type tag
+        # consumed by SItemCrafting.
+        "ZOLTUN_KULLE_ARTISAN": "p2_HQ_ZoltunKulle",
         "FROZEN_PULSE": "X1_MonsterAffix_FrozenPulse_Monster",
         # Each PS4 A1-A4 Keywarden boss definition's typed snoActor reference
         # points at the corresponding ordinary act archetype's unique variant.
