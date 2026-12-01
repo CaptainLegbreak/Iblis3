@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: MIT
+"""Synthetic fixtures only; no installed game or external archive is required."""
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+
+import desktop_sno_calls as sno
+
+
+def toc(groups, n=70):
+    bodies, counts, starts = [], [], []
+    size = 0
+    for group in range(n):
+        names = groups.get(group, [])
+        directory, pool = bytearray(), bytearray()
+        for guid, name in enumerate(names):
+            directory += struct.pack("<III", group, guid, len(pool))
+            pool += name.encode("latin1") + b"\0"
+        starts.append(size)
+        bodies.append(directory + pool)
+        counts.append(len(names))
+        size += len(bodies[-1])
+    return struct.pack(f"<{3*n+1}I", *counts, *starts, *counts, 0) + b"".join(bodies)
+
+
+def put(root, path, text):
+    p = root / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+
+
+class DirectoryTests(unittest.TestCase):
+    def test_typed_names_and_bad_boundaries(self):
+        valid = toc({0: ["A b", "Café"], 2: ["A b"]}, 3)
+        self.assertEqual(list(sno.read_toc(valid, 3)), [(0, "A b"), (0, "Café"), (2, "A b")])
+        for offset, value in [(0, 4000), (12, 9), (16, 50000), (40, 1), (48, 500)]:
+            wrong = bytearray(valid)
+            struct.pack_into("<I", wrong, offset, value)
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                list(sno.read_toc(wrong, 3))
+        for wrong in [valid[:-1], valid[:39]]:
+            with self.assertRaises(ValueError):
+                list(sno.read_toc(wrong, 3))
+
+    def test_match_ambiguity_stays_unregistered(self):
+        groups = {1: "ACTOR_SNO", 2: "POWER_SNO"}
+        data = [(1, "A-B"), (1, "A_B"), (1, "p2_Only"), (1, "x1_Twin"), (1, "p6_Twin"), (2, "A B")]
+        a = sno.Catalog(data, groups)
+        self.assertEqual(a.match("ACTOR_SNO", ["A B"]), (None, "ambiguous"))
+        self.assertEqual(a.match("ACTOR_SNO", ["a-b"])[0], "A-B")
+        self.assertEqual(a.match("ACTOR_SNO", ["Only"])[0], None)
+        self.assertEqual(a.match("ACTOR_SNO", ["Only"], True)[0], "p2_Only")
+        self.assertEqual(a.match("ACTOR_SNO", ["Twin"], True), (None, "ambiguous"))
+        self.assertEqual(a.match("POWER_SNO", ["Only"], True)[0], None)
+        for unsafe in ["A/B", "A\\B", "A\nB"]:
+            with self.assertRaises(ValueError):
+                sno.Catalog([(1, unsafe)], groups)
+
+    def test_dense_slot_numbers_and_literals(self):
+        with self.assertRaises(ValueError):
+            sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")
+        self.assertEqual(sno.cpp_string('A"é'), '"A\\"\\351"')
+
+
+class ProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        groups = {1: ("ACTOR", ".acr"), 2: ("POWER", ".pow"), 3: ("EFFECTGROUP", ".efg"),
+                  4: ("GLOBAL", ".glo"), 5: ("SHADER", ".shd")}
+        self.group_rows = "\n".join(f"{g}_SNO = {i}," for i, (g, ext) in groups.items())
+        put(self.root, "src/X/Common/SNO/SNOFiles.h", "enum { SNOGROUP_NONE = -1,\n" +
+            self.group_rows + "\nMAX_SNO_GROUPS = 70, };\nenum {\nUNRELATED_FLAG_SNO = 4,\n};")
+        exts = [groups.get(i, ("", ""))[1] for i in range(70)]
+        put(self.root, "src/X/Common/SNO/SNOFiles.cpp", 'cgszSNOExtensions[70] = {' +
+            ','.join(f'"{ext}"' for ext in exts) + '};')
+        self.slot_rows = """GLOBALSNO_GLOBALS = 0,
+GLOBALSNO_POWERS_TEST_BEAM = 1,
+GLOBALSNO_UNK_2 = 2, // group 1 "Plain actor"
+GLOBALSNO_SHADER_UNUSED_PS3 = 3,
+GLOBALSNO_ACTOR_FRONTEND_NECROMANCER_MALE = 4,
+GLOBALSNO_SHADER_SPRITE_DEFAULT = 5,
+NUM_GLOBAL_SNOS = 6"""
+        put(self.root, "src/X/Common/GlobalSNO.h", self.slot_rows)
+        put(self.root, "src/X/Common/TagMaps/ActorTags.cpp",
+            'ACTOR_DEFAULT_EFFECT_CLOUD_EFFECTGROUP = "Soft Light";')
+        put(self.root, "src/X/Client/SNOPreload.cpp",
+            '{ EFFECTGROUP_SNO, "soft light", SNO_NONE },\n'
+            '{ ACTOR_SNO, "Plain actor", SNO_NONE },\n'
+            '{ ACTOR_SNO, "New Friend", SNO_NONE },\n'
+            '{ POWER_SNO, "Not Present", SNO_NONE },\n')
+        self.groups = {4: ["globals"], 2: ["TestBeam"], 1: ["Plain actor", "New Friend", "p6_necro_male"],
+                       3: ["Soft Light"]}
+        self.paths = ["globals/globals.glo", "power/TestBeam.pow", "actor/Plain actor.acr",
+                      "actor/New Friend.acr", "actor/p6_necro_male.acr", "effectgroup/Soft Light.efg"]
+
+    def test_desktop_rules_and_gates(self):
+        data = toc(self.groups)
+        with self.assertRaisesRegex(sno.IncompleteSNO, "SPRITE_DEFAULT"):
+            sno.generate(self.root, data)
+        output = sno.generate(self.root, data, allow_partial=True)
+        self.assertIn("4/6 fixed slots, 1 excluded", output)
+        self.assertIn("1 unresolved, 2 typed extras", output)
+        self.assertIn("GLOBALSNO_SHADER_SPRITE_DEFAULT: absent", output)
+        self.assertIn("GLOBALSNO_UNK_2, ACTOR_SNO", output)
+        self.assertIn("GLOBALSNO_SHADER_UNUSED_PS3: excluded", output)
+        self.assertIn('GLOBALSNO_ACTOR_FRONTEND_NECROMANCER_MALE, ACTOR_SNO, "p6_necro_male"', output)
+        self.assertLess(output.index('nExtrasIndex, EFFECTGROUP_SNO'), output.index('nExtrasIndex, ACTOR_SNO'))
+        paths = self.paths + ["actor/TestBeam.pow", "actor/child/Fake.acr", "untyped/TestBeam.pow"]
+        by_name = sno.generate_from_catalog(self.root, paths)
+        self.assertEqual(by_name.splitlines()[1:], output.splitlines()[1:])
+        self.assertEqual(by_name, sno.generate_from_catalog(self.root, reversed(paths)))
+        with self.assertRaisesRegex(sno.IncompleteSNO, "membership"):
+            sno.generate_from_catalog(self.root, paths, allow_partial=False)
+        complete = sno.generate(self.root, toc({**self.groups, 5: ["Sprite_Default"]}))
+        self.assertIn("0 unresolved", complete)
+        substituted = sno.generate(self.root, toc({**self.groups, 5: ["Sprite_Transparent"]}))
+        self.assertIn("Desktop substitute: standard transparent sprite shader", substituted)
+
+    @unittest.skipUnless(shutil.which("c++"), "requires C++ compiler")
+    def test_generated_calls_execute_with_two_console_masks_and_dense_extras(self):
+        inc = sno.generate(self.root, toc(self.groups), allow_partial=True)
+        put(self.root, "registration.inc", inc)
+        code = """
+#include <cassert>
+#include <set>
+using int32=int;
+enum { SIGMAPLATFORM_PS4 = 3, SIGMAPLATFORM_NX64 = 4, BUCKET_MAIN = 0,
+ GLOBALSNO_FLAG_DO_NOT_PRELOAD_BIT = 0, GLOBALSNO_FLAG_DO_NOT_TRAVERSE_IN_COMMON_CPK_BIT = 1,
+ GLOBALSNO_FLAG_DO_NOT_TRAVERSE_IN_ACT_CPK_SPLIT_BIT = 2 };
+enum {
+""" + self.group_rows + "\n};\nenum {\n" + self.slot_rows + """
+};
+int platform; std::set<int> filled;
+bool sLookupSNO(int mask, int, int slot, int type, const char*, int flags){
+  if (!(mask & (1 << platform))) return false;
+  assert(filled.insert(slot).second);
+  assert((flags & 6) == 6);
+  if (slot < NUM_GLOBAL_SNOS) assert(bool(flags & 1) == (type != GLOBAL_SNO));
+  else assert(!(flags & 1));
+  return true;
+}
+int run(){
+#include "registration.inc"
+ return nExtrasIndex;
+}
+int main(){
+  for (int p : {0, 3, 4}){
+    platform=p; filled.clear(); int end=run();
+    if (!p) {assert(filled.empty()); assert(end == NUM_GLOBAL_SNOS);}
+    else {const std::set<int> expected={0,1,2,4,6,7}; assert(filled == expected); assert(end == 8);}
+  }
+}
+"""
+        put(self.root, "probe.cpp", code)
+        subprocess.run(["c++", "-std=c++17", "probe.cpp", "-o", "probe"], cwd=self.root, check=True)
+        subprocess.run([str(self.root / "probe")], cwd=self.root, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
