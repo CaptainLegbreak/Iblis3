@@ -1794,6 +1794,11 @@ inline NVNTexInfo::NVNTexInfo()
 
 NVNTexInfo::~NVNTexInfo()
 {
+#if defined(D3_NO_SWITCH)
+    // Host preflight may exit before NVN initializes the global render targets.
+    if (!ptTexture)
+        return;
+#endif
     if (eType != NVNTEXTYPE_2D_ALIAS)
     {
 
