@@ -73,6 +73,15 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.exclusion("TUTORIAL_AMIIBO_USAGE"), "no desktop NFC reader")
         self.assertEqual(sno.exclusion("TUTORIAL_EVADE_JOYCON_NX64"), "no single-Joy-Con controls")
 
+    def test_portal_sound_and_necromancer_view_keep_the_console_roles(self):
+        self.assertEqual(sno.presentation_spellings("SOUND", "PORTAL_HIGHLIGHT"),
+                         ["Object_Portal_MouseOver"])
+        self.assertEqual(sno.presentation_spellings("SOUND", "PORTAL_HIGHLIGHT_LOOP"),
+                         ["Object_Portal_MouseOver_Loop"])
+        necro = sno.group_and_spellings("OBSERVER_CONSOLE_INVENTORY_NECROMANCER", {})
+        self.assertEqual(necro, sno.group_and_spellings("OBSERVER_CONSOLE_INVENTORY_CRUSADER", {}))
+        self.assertNotEqual(necro, sno.group_and_spellings("OBSERVER_CONSOLE_INVENTORY_DEFAULT", {}))
+
     def test_status_effects_and_marker_resources_keep_their_type(self):
         self.assertEqual(sno.presentation_spellings("EFFECTGROUP", "ELECTRICEEL_ELECTRIC_BURST"),
                          ["ElectricEel_caster_lightNova"])

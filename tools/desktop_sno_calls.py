@@ -201,6 +201,16 @@ ROLE_ALIASES = {
     "MONSTER_FALLEN_GRUNT": ("ACTOR", "FallenGrunt_A"),
     "MONSTER_POWER_PROXY_SEEKER": ("ACTOR", "Power_Proxy_Seeker"),
     "HORADRIC_CACHE": ("ACTOR", "HoradricCacheA1"),
+    # Typed UI roles whose labels do not match the underlying asset family.
+    "MUSIC_RETRO": ("MUSIC", "Music_P43_Tristram_Ext_01"),
+    "TEXTURE_SAVING_ICON": ("TEXTURE", "UI_d3RoS_Icon_512_Black"),
+    "TEXTURE_SAVING_BACKGROUND": ("TEXTURE", "UI_BattleNetLoadingScreen_RoSArrow"),
+    "TEXTURE_COLORBLIND_ICON_BACKGROUND": ("TEXTURE", "ConsoleMarkerDot"),
+    "TEXTURE_CONV_DLG_MIDDLE": ("TEXTURE", "TopMenuTile_Middle"),
+    "TEXTURE_FOLLOWER_MIDDLE": ("TEXTURE", "FollowerSwap_Tile_Middle"),
+    "TEXTURE_BANNER_NAMEPLATE_SHAPE": ("TEXTURE", "Banner_Nameplate_Shape_01"),
+    "OBSERVER_BATTLENET_MAINSCREEN_BLIZZCON": ("OBSERVER", "BattleNet_MainScreen_Demo_Observer"),
+    "PLAYER_TITLES": ("STRINGLIST", "PlayerTitles"),
     "GLOBALS": ("GLOBAL", "globals"),
     "GB_EXPERIENCE": ("GAMEBALANCE", "ExperienceTable"),
     "GB_EXPERIENCE_ALT": ("GAMEBALANCE", "ExperienceTableAlt"),
@@ -445,6 +455,25 @@ def localized_spellings(group, role):
 # similar English names are deliberately kept separate.
 PRESENTATION_ROLE_NAMES = {
     "SOUND": {
+        # Local hit outcomes, item actions and UI feedback have separate cues.
+        "BLOCKED_LOCAL": "Character_Global_Block",
+        "DODGED_LOCAL": "Character_Global_Dodge",
+        "HEAL": "Well_Heal",
+        "POTION_AUTOPICKUP": "INV_HealthPotion",
+        "ENCHANT_ITEM_FINISH": "UI_Panel_Crafter_Mystic_ItemComplete",
+        "WAYPOINTS_OPERATE": "UI_Waypoint_Transport",
+        "RETRIEVE_ITEM_FROM_SEASON_STASH": "X1_UI_Console_Mailbox_ClaimItem",
+        "GENERIC_SCREEN_MODE_SWITCH": "UI_Console_Mouseover",
+        "LOOTRUN_APPEARED": "UI_Elite_Engaged_Alert",
+        "MAIL_GIFT_RECEIVED": "X1_Console_UI_Gift_Created",
+        "SOCKET_MAKER_FAIL": "p1_UI_SocketMaker_Whoosh",
+        "CALLOUT_CONSOLE_DESTRUCTION_REPORT": "X1_Console_UI_ObjectMassacre_01",
+        "CALLOUT_CONSOLE_MASSACRE_REPORT": "X1_Console_UI_MonsterMassacre_Finale_Large",
+        "BUTTON_PUSHED_DEFAULT": "Button_Window",
+        "JOINPARTY_CONFIRMATION": "UI_NewPlayerJoinsParty",
+        "PARTY_INVITE": "UI_Panel_Invite",
+        "SKILL_DRAG_START": "UI_Hotbar_Select",
+        "WORLD_FIRST_CONQUEST": "p1_UI_Seasons_First",
         "ITEM_SOLD": "UI_Sell",
         "SHRINE": "Object_Shrine_Activate",
         "SKILL_POINT_SENT": "UI_Skill_PointSpent",
@@ -710,6 +739,8 @@ PRESENTATION_ROLE_NAMES = {
 
 def presentation_spellings(group, role):
     if group == "SOUND":
+        if portal := re.fullmatch(r"PORTAL_HIGHLIGHT(_LOOP)?", role):
+            return ["Object_Portal_MouseOver" + ("_Loop" if portal[1] else "")]
         if paragon := re.fullmatch(r"CONSOLE_PARAGON_(ASSIGN_POINT|REMOVE_POINT|RESET_POINTS|ACCEPT_POINTS)", role):
             cue = {"ASSIGN_POINT": "AddPoint", "REMOVE_POINT": "RemovePoint", "RESET_POINTS": "ResetPoints",
                    "ACCEPT_POINTS": "SetPoints"}[paragon[1]]
@@ -1007,6 +1038,9 @@ def group_and_spellings(key, groups):
             return "ACTOR_SNO", [spelling + key.removeprefix(family)]
     if key.startswith("OBSERVER_CONSOLE_INVENTORY_"):
         kind = key.removeprefix("OBSERVER_CONSOLE_INVENTORY_")
+        # Console inventory uses the Crusader camera framing for Necromancer.
+        if kind == "NECROMANCER":
+            kind = "CRUSADER"
         name = "Console_InventoryRing_"
         if kind in {"FOLLOWER", "CRAFTER"}:
             name += kind + "Observer"
