@@ -1229,7 +1229,20 @@ ActorID CreateActor(
     const HeroData * pHeroData = (const HeroData *)GBLockR(tACD.hGB, pdefGB, TRUE);
 	if (pHeroData)
 	{
-		tACD.SetSkillKit(pHeroData->arSkillKit[0], FALSE);
+#if defined(D3_NO_SWITCH)
+        const SNO snoKit = pHeroData->arSkillKit[0];
+        if (!bNewHero && snoKit != SNO_NONE && tACD.GetSkillKit() == SNO_NONE)
+        {
+            // The save has already restored the skills and their attributes.
+            // Installing the kit on this new actor isn't a kit change for
+            // the loaded hero; SetSkillKit would reset those saved slots.
+            tACD.AttributesSetInt(FastAttribKey(ATTRIBUTE_SKILLKIT), snoKit);
+        }
+        else
+#endif
+        {
+            tACD.SetSkillKit(pHeroData->arSkillKit[0], FALSE);
+        }
 		GBUnlockR(pdefGB);
 	}
 
