@@ -103,6 +103,28 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.presentation_spellings("SOUND", "CONSOLE_GAMESETTINGS_DIFFICULTY_CONFIRM"),
                          ["X1_UI_Console_GameSettings_ChooseDIFFICULTY"])
 
+    def test_adventure_tutorial_does_not_mix_subtitles_or_ordinals(self):
+        voiced = sno.group_and_spellings("SOUND_OPEN_WORLD_TUTORIAL_03", {})
+        subtitle = sno.group_and_spellings("STRINGLIST_OPEN_WORLD_TUTORIAL_03", {})
+        groups = {1: voiced[0], 2: subtitle[0]}
+        catalog = sno.Catalog([(1, voiced[1][0].replace("03", "04")),
+                               (1, subtitle[1][0]), (2, subtitle[1][0])], groups)
+        self.assertEqual(voiced[0], "SOUND_SNO")
+        self.assertEqual(subtitle[0], "STRINGLIST_SNO")
+        self.assertIsNone(catalog.match(*voiced)[0])
+        self.assertEqual(catalog.match(*subtitle)[0], subtitle[1][0])
+
+    def test_filigree_requires_an_actor_and_pickup_is_not_attractor(self):
+        groups = {1: "ACTOR_SNO", 2: "TEXTURE_SNO", 3: "EFFECTGROUP_SNO"}
+        film = sno.group_and_spellings("ACTOR_CONSOLE_MENU_FILAGREE", groups)
+        pickup = sno.group_and_spellings("EFFECT_GROUP_PICKUP_BLOODSHARD", groups)
+        attractor = sno.group_and_spellings("EFFECT_GROUP_PICKUP_BLOODSHARD_ATTRACTOR", groups)
+        catalog = sno.Catalog([(2, film[1][0]), (3, attractor[1][0])], groups)
+        self.assertEqual(film[0], "ACTOR_SNO")
+        self.assertIsNone(catalog.match(*film)[0])
+        self.assertIsNone(catalog.match(*pickup)[0])
+        self.assertEqual(catalog.match(*attractor)[0], attractor[1][0])
+
     def test_nephalem_glory_distinguishes_the_two_globe_powers(self):
         groups = {1: "POWER_SNO", 2: "ACTOR_SNO"}
         catalog = sno.Catalog([

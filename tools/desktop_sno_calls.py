@@ -166,6 +166,34 @@ GROUP_TOKENS = {
 # Authored roles for desktop boot and ordinary play. Each name must also appear
 # in its typed group in the input; a role is never a registration by numeric ID.
 ROLE_ALIASES = {
+    # Menu display-list, lighting and input cues. Hero select/create spawn the
+    # background as an Actor; the light and irradiance are separate resources.
+    "ACTOR_CONSOLE_MENU_FILAGREE": ("ACTOR", "UI_characterSelect_BackgroundFX"),
+    "LIGHT_3DCHARACTER": ("LIGHT", "Battlenet_FriendInfoPanel_Light"),
+    "LIGHT_3DCHARACTER_RETRO": ("LIGHT", "Battlenet_FriendInfoPanel_Light_retro"),
+    "RACTOR_HARDCORE_IRRADIANCE_TEXTURE": ("TEXTURE", "BattleNet_MainScreen_Irradiance_HC"),
+    "BANNER_TINT_RAMP": ("TEXTURE", "Banner_Dye_Master"),
+    "PLAYER_BANNER_DIFFUSE_SHADER": ("SHADER", "banner"),
+    "SHADER_TRI_OVERLAY": ("SHADER", "mesh_overlay"),
+    "MUSIC_SPLASHSCREEN": ("MUSIC", "music_titlescreen"),
+    "OBSERVER_START_WORLD": ("OBSERVER", "SplashScreen"),
+    "SOUND_CONFIRMATION_OPEN": ("SOUND", "UI_popup_warning"),
+    "SOUND_CONSOLE_TOGGLE_STATS": ("SOUND", "x1_console_ui_mystic_transmogStats_click"),
+    "SOUND_CALLOUT_CONSOLE_REPORT_INTRO": ("SOUND", "x1_soundGroup_console_massacreLevel_whooshOn"),
+    "SOUND_CALLOUT_CONSOLE_REPORT_OUTRO": ("SOUND", "x1_soundGroup_console_massacreLevel_whooshOff"),
+    # Use the interaction glyph effects from the selected PS4 asset profile;
+    # these are effects, not the UI's texture or controller binding tables.
+    "EFFECT_GROUP_INTERACT_ICON": ("EFFECTGROUP", "console_Button_PS3_X"),
+    "EFFECT_GROUP_INTERACT_ICON_ALT": ("EFFECTGROUP", "console_Button_PS3_O"),
+    "EFFECTGROUP_QUEST_GIZMO": ("EFFECTGROUP", "actor_storyTrigger"),
+    "EFFECTGROUP_QUEST_COMPLETED": ("EFFECTGROUP", "Player_completedQuest"),
+    "BLOODSHARD_VENDOR": ("ACTOR", "X1_RandomItemNPC"),
+    # RActors plays the pickup on receipt; ActorInventory uses the attractor
+    # while collecting. These effects are distinct, just as with Rift orbs.
+    "EFFECT_GROUP_PICKUP_BLOODSHARD": ("EFFECTGROUP", "BloodShard_pickup_Bloop"),
+    "EFFECT_GROUP_PICKUP_BLOODSHARD_ATTRACTOR": ("EFFECTGROUP", "BloodShard_pickup"),
+    "POWERS_WIZARD_TORNADO": ("POWER", "Wizard_EnergyTwister"),
+    "LEVELAREA_WEEPING_HOLLOW": ("LEVELAREA", "A1_trOut_TristramWilderness"),
     "GLOBALS": ("GLOBAL", "globals"),
     "GB_EXPERIENCE": ("GAMEBALANCE", "ExperienceTable"),
     "GB_EXPERIENCE_ALT": ("GAMEBALANCE", "ExperienceTableAlt"),
@@ -837,6 +865,21 @@ def group_and_spellings(key, groups):
     if key in ROLE_ALIASES:
         group, name = ROLE_ALIASES[key]
         return group + "_SNO", [name]
+    if tutorial := re.fullmatch(r"(SOUND|STRINGLIST)_OPEN_WORLD_TUTORIAL_(0[1-8])", key):
+        # The translated subtitles and spoken Tyrael line use the same
+        # tutorial ordinal, but are resolved in separate asset groups.
+        kind, number = tutorial.groups()
+        stem = "x1_AdventureMode_Tutorial" + number
+        return (("SOUND_SNO", ["D_" + stem + "_Tyrael_Heaven"]) if kind == "SOUND"
+                else ("STRINGLIST_SNO", ["Conv_" + stem]))
+    if goblin := re.fullmatch(r"ACTOR_TREASURE_GOBLIN_BONUS_([ABCFH])", key):
+        return "ACTOR_SNO", ["treasureGoblin_" + goblin[1]]
+    if dropdown := re.fullmatch(r"ANIM2D_COMBOBOX_DROPDOWN_(HIGHLIGHT|HOVER)_0", key):
+        state = "Selected" if dropdown[1] == "HIGHLIGHT" else "Mouseover"
+        return "ANIMATION2D_SNO", ["DropDownItem" + state + "00"]
+    if landing := re.fullmatch(r"SOUND_(MAGIC|RARE|LEGENDARY|COLLECTIBLE|SET)_LANDING", key):
+        quality = "Legendary" if landing[1] in {"COLLECTIBLE", "SET"} else landing[1].title()
+        return "SOUND_SNO", ["Halo_" + quality]
     # These MONSTER slots name an actor, not its monster definition. SpellEffect
     # uses a summon helper and SanctuaryBrains constructs SNOName(ACTOR_SNO,...).
     if key == "MONSTER_SPORE_POD":
