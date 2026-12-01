@@ -1,0 +1,65 @@
+// Authored from the C++ consumers and verified against readable PS4 .achu assets.
+// This is a static asset reader, not the desktop v1 achievement snapshot schema.
+syntax = "proto2";
+package D3.AchievementsStaticData;
+
+message Attribute {
+  optional string key = 1;
+  optional string value = 2;
+}
+
+message StaticCategoryDefinition {
+  optional uint32 id = 1;
+  optional uint32 parent_id = 2;
+  optional uint32 order_hint = 4;
+  repeated Attribute attributes = 5;
+}
+
+message StaticAchievementDefinition {
+  optional uint64 id = 1;
+  optional uint64 superseding_achievement_id = 2;
+  optional uint32 category_id = 3;
+  optional uint32 minimum_criteria = 4;
+  optional uint32 points_value = 5;
+  optional uint32 flags = 6;
+  optional uint32 order_hint = 7;
+  // Accessor needed by the consumer. This slot is not observed in the two
+  // PS4 samples; tag 8 is provisional and not claimed wire-verified.
+  optional uint64 criteria_shared_with_achievement_id = 8;
+  repeated Attribute attributes = 9;
+}
+
+message CriteriaModifier {
+  optional uint32 necessary_condition = 1;
+  optional fixed32 target = 2;  // FourCC
+  optional uint32 operand = 3;
+  optional uint64 comparand = 4;
+}
+
+message CriteriaEvent {
+  optional uint32 id = 1;
+  optional uint64 comparand = 2;
+  repeated CriteriaModifier modifier = 3;
+  optional uint32 timer_duration = 4;
+}
+
+message StaticCriteriaDefinition {
+  optional uint64 criteria_id = 1;
+  optional uint64 parent_achievement_id = 2;
+  optional CriteriaEvent start_event = 3;
+  optional CriteriaEvent advance_event = 4;
+  optional CriteriaEvent fail_event = 5;
+  optional uint64 necessary_quantity = 6;
+  optional uint32 order_hint = 7;
+  // Preserve the spelling of the accessor called by the existing C++.
+  optional fixed32 evalutation_class = 8;  // FourCC
+  optional uint32 flags = 9;
+  repeated Attribute attributes = 10;
+}
+
+message AchievementFile {
+  repeated StaticCategoryDefinition category = 1;
+  repeated StaticAchievementDefinition achievement = 2;
+  repeated StaticCriteriaDefinition criteria = 3;
+  repeated Attribute attributes = 4;
+}
