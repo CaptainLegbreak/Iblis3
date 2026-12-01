@@ -190,6 +190,11 @@ ROLE_ALIASES = {
     "STRINGLIST_BUFFS": ("STRINGLIST", "BuffTooltips"),
     "BOSS_STRINGLIST": ("STRINGLIST", "Boss_Strings"),
     "QUEST_DUNGEONFINDER": ("QUEST", "x1_LR_DungeonFinder"),
+    "DUNGEON_FINDER_ENGINE": ("DUNGEONFINDER", "X1_DungeonFinderEngine"),
+    "DUNGEON_FINDER_ENGINE_BLIZZCON": ("DUNGEONFINDER", "DungeonFinderEngine_Blizzcon2017"),
+    # SpellEffect.cpp spawns the wall as an actor; ActorCommonCollision
+    # compares against ActorCommonData::snoActor.
+    "MONSTER_WALLER_MODEL": ("ACTOR", "MonsterAffix_Waller_Model"),
     # Representative console cues for distinct interaction roles. Do not
     # substitute the PC panel effects when the desktop has a console cue.
     "SOUND_SELECT_GENERIC": ("SOUND", "UI_Console_Generic_Select"),
@@ -224,6 +229,13 @@ ROLE_ALIASES = {
     "RACTOR_NEUTRAL_IRRADIANCE_TEXTURE": ("TEXTURE", "Neutral_Unlit_Irradiance"),
     "RING_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance_RingHUD"),
     "MINIMAP_SHADERMAP_MARKER": ("SHADERMAP", "Minimap_Marker"),
+    # WorldDefinition's blank environment and GfxShader's projected terrain
+    # consume these typed default textures and shaders.
+    "SUBOBJECT_IRRADIANCE_TEXTURE": ("TEXTURE", "Irradiance"),
+    "SUBOBJECT_LIGHTMAP_TEXTURE": ("TEXTURE", "Default_Lightmap"),
+    "SUBOBJECT_PMA_MASK_TEXTURE": ("TEXTURE", "Default_PMA_Mask"),
+    "SUBOBJECT_PROJECTED_LAYER_SHADER": ("SHADER", "Projected_Layer_PMA"),
+    "SUBOBJECT_PROJECTED_LAYER__ALTERNATE_SHADER": ("SHADER", "Projected_Layer_PMA_Alternate"),
     "MARKER_ACTOR_CAMERA": ("ACTOR", "MarkerLocation_Camera"),
     "MARKER_ACTOR_CHEST": ("ACTOR", "MarkerLocation_BossChest"),
     "EFFECTGROUP_QUEST_MOB": ("EFFECTGROUP", "Actor_QuestMob_Indicator"),
@@ -454,11 +466,23 @@ PRESENTATION_ROLE_NAMES = {
         "HEALTH_BALL_CLASSIC": "HealthBallPlane_Classic",
         "MANA_BALL": "ManaBallPlane",
         "MANA_BALL_CLASSIC": "ManaBallPlane_Classic",
+        "BOTTOM_BAR": "BottomBarUI",
+        "BOTTOM_BAR_CLASSIC": "BottomBarUI_Classic",
+        "BANNER_NAMEPLATE": "UI_Banner_Nameplate",
+        "ADVENTURE_SYMBOL_ACTOR": "Adventure_Symbol_30x",
+        "CORPSE_FOR_NECROMANCER": "p6_Necro_Corpse_Flesh",
     },
     "EFFECTGROUP": {
         "STUNNED": "Master_Stunned_FXSwitch",
         "BLIND": "Actor_IsBlinded",
         "FEARED": "Actor_IsFeared",
+        "GHOST_WALLWALK": "Actor_IsWallWalking",
+        "ACTOR_GAINED_ARCANUM": "G_Actor_GainedArcanePower",
+        "ACTOR_GAINED_MANA": "G_Actor_GainedMana",
+        "ACTOR_GAINED_SPIRIT": "G_Actor_GainedSpirit",
+        "ACTOR_GAINED_FURY": "Player_GainedFury",
+        "NECRO_CORPSE_SPAWN": "p6_SoundGroup_Necro_Corpse_Spawn",
+        "AVENGER_SPAWN": "X1_Avenger_Boss_Spawn",
     },
     "OBSERVER": {
         "RIFT_END_SCREEN": "RiftEndScreenPreview",
@@ -506,7 +530,17 @@ def presentation_spellings(group, role):
         if gem := re.fullmatch(r"TIERED_RIFT_GEM_UPGRADE(_FAILED)?_UI_FX_([ABC])", role):
             failure = "_Fail" if gem[1] else ""
             return [f"X1_Tiered_Rifts_Gem_UI_Upgrade{failure}_FX_{gem[2]}"]
+    if group == "EFFECTGROUP":
+        if ceremony := re.fullmatch(r"AVENGER_CEREMONY_(0[1-4])", role):
+            return ["X1_SoundGroup_Console_Avenger_Ceremony_" + ceremony[1]]
     if group == "ACTOR":
+        if resource := re.fullmatch(r"CONSOLE_(ARCANUM|DISCIPLINE|FURY|HATE|MANA|SPIRIT|FAITH|ESSENCE)_BAR(_REVERSED)?", role):
+            # UIConsoleHUD picks the resource by class, and a separate actor
+            # for the reversed version. Honor both constraints; no cross-fill.
+            kind = {"ARCANUM": "Arcane", "DISCIPLINE": "Disc", "FAITH": "Wrath"}.get(resource[1], resource[1])
+            return [kind + "BarConsole" + ("Reversed" if resource[2] else "")]
+        if portal := re.fullmatch(r"PANDEMONIUM_PORTAL(_SPOT)?_([0-3])", role):
+            return ["Uber_Portal" + ("Spot" if portal[1] else "") + portal[2]]
         if role == "CONSOLE_HERO_WAYPOINT_HC":
             return ["Console_Waypoint_HC"]
         if waypoint := re.fullmatch(r"CONSOLE_BNET_HERO_WAYPOINT((?:_SEASONAL|_HC)*)", role):
@@ -514,6 +548,70 @@ def presentation_spellings(group, role):
             return ["Battlenet_Waypoint" + ("_HC" if "HC" in qualifiers else "")
                     + ("_Season" if "SEASONAL" in qualifiers else "")]
     name = PRESENTATION_ROLE_NAMES.get(group, {}).get(role)
+    return [name] if name else []
+
+
+# Asset dialects used by the progression system and town hubs. The declaration
+# key is the role; no loot IDs, amounts, quest state, or other data are authored
+# here. Preserve mode/difficulty wherever it is encoded in the slot.
+PROGRESSION_ROLE_NAMES = {
+    "WORLD": {
+        "FLATWORLD": "Axe Flatworld",
+        "GREED_REALM": "p1_TGoblin_Realm",
+        "GREED_REALM_BOSS": "p1_TGoblin_Realm_BossRoom",
+        "CHALLENGE_RIFTS": "Weekly_Challenge_Hub",
+    },
+    "LEVELAREA": {
+        "OLD_ROAD": "A1_TrOut_Old_Tristram_Road",
+        "OLD_TRISTRAM": "A1_TrOut_Old_Tristram",
+        "DUNGEON_FINDER_POPULATIONS": "X1_LR_DungeonFinder",
+        "DUNGEON_FINDER_HUB": "X1_LR_HubWorld",
+        "DUNGEON_FINDER_BOSS_PATH": "X1_LR_PathToTheBoss",
+        "ACT_3_HUB": "A3_Dun_Keep_Hub",
+    },
+    "QUEST": {
+        "DYNAMIC": "X1_OpenWorld_Quest",
+        "WEEKLY_CHALLENGE": "p2_LR_WeeklyChallenge",
+    },
+    "TIMEDEVENT": {
+        "TIERED_RIFT_TIMER": "X1_LR_TieredRift_Timer",
+        "TIERED_RIFT_BLIZZCON_TIMER": "X1_LR_TieredRift_Timer_Blizzcon",
+        "TRIAL_RIFT_TIMER": "p1_TieredRift_Challenge",
+    },
+    "TREASURECLASS": {
+        "CRAFTINGREAGENT": "MonsterDropCraftingReagent",
+        "GEM": "MonsterDropGem",
+        "AVENGER_REWARD": "Avenger",
+        "PLAYER_GIFT_RARE": "Gift_Rare",
+        "PLAYER_GIFT_LEGENDARY": "Gift_Legendary",
+    },
+    "BOSS_ENCOUNTER": {
+        "MALTHAEL": "X1_Fortress_MalthaelFight",
+    },
+    "MONSTER": {
+        "WRETCHED_QUEEN": "Unique_WretchedQueen",
+    },
+    "ACTOR": {
+        "STASH": "Player_Shared_Stash",
+        "BLACKSMITH": "PT_Blacksmith",
+        "JEWELER": "PT_Jeweler",
+        "MYSTIC": "PT_Mystic",
+        "FROZEN_PULSE": "X1_MonsterAffix_FrozenPulse_Monster",
+    },
+}
+
+
+def progression_spellings(group, role):
+    if group == "QUEST" and (bounty := re.fullmatch(r"(?:BOUNTY_TURNIN_A([1-5])|A([1-5])_BOUNTY_TURNIN)", role)):
+        return ["X1_AdventureMode_BountyTurnIn_A" + (bounty[1] or bounty[2])]
+    if group == "TREASURECLASS":
+        if boost := re.fullmatch(r"CATCHUP_BOOST_([1-9]|1[0-6])", role):
+            return [f"X1_CatchupDrop{int(boost[1]):02}"]
+        if bonus := re.fullmatch(r"BOUNTY_REWARD_BONUS_ACT_([1-5])", role):
+            return ["X1_BountyRewardBonusA" + bonus[1]]
+    if group == "BOSS_ENCOUNTER" and (warden := re.fullmatch(r"KEYWARDEN_A([1-4])", role)):
+        return [f"A{warden[1]}_KeywardenPlaceholder"]
+    name = PROGRESSION_ROLE_NAMES.get(group, {}).get(role)
     return [name] if name else []
 
 
@@ -525,7 +623,10 @@ CRITICAL = {"GLOBALS", "GB_EXPERIENCE", "GB_EXPERIENCE_ALT", "GB_HANDICAP_LEVELS
             "STRINGLIST_GENERAL", "SHADER_SPRITE_DEFAULT", "SOUND_SELECT_GENERIC",
             "SOUND_PANEL_GENERIC_OPEN", "SOUND_PANEL_GENERIC_CLOSE", "STRINGLIST_UILAYOUT",
             "STRINGLIST_GAME_ERRORS", "STRINGLIST_ITEM_TYPES", "POWERS_WEAPON_MELEE_INSTANT",
-            "POWERS_OPERATE_GIZMO", "POWERS_OPERATE_NPC"}
+            "POWERS_OPERATE_GIZMO", "POWERS_OPERATE_NPC", "SUBOBJECT_IRRADIANCE_TEXTURE",
+            "ACTOR_CONSOLE_ARCANUM_BAR", "ACTOR_CONSOLE_DISCIPLINE_BAR", "ACTOR_CONSOLE_FURY_BAR",
+            "ACTOR_CONSOLE_HATE_BAR", "ACTOR_CONSOLE_MANA_BAR", "ACTOR_CONSOLE_SPIRIT_BAR",
+            "ACTOR_CONSOLE_FAITH_BAR", "ACTOR_CONSOLE_ESSENCE_BAR"}
 
 
 def group_and_spellings(key, groups):
@@ -609,7 +710,8 @@ def group_and_spellings(key, groups):
     base = key[:-len(token) - 1] if suffix else key[len(token) + 1:]
     g = tokens[token] + "_SNO"
     group = g.removesuffix("_SNO")
-    candidates = [base, key, *localized_spellings(group, base), *presentation_spellings(group, base)]
+    candidates = [base, key, *progression_spellings(group, base),
+                  *localized_spellings(group, base), *presentation_spellings(group, base)]
     if g == "SHADER_SNO":
         if base == "SPRITE_DEFAULT":
             # Sprite.cpp consumes this role for un-overridden 2D sprites. On a

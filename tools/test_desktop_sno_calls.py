@@ -103,6 +103,19 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.presentation_spellings("SOUND", "CONSOLE_GAMESETTINGS_DIFFICULTY_CONFIRM"),
                          ["X1_UI_Console_GameSettings_ChooseDIFFICULTY"])
 
+    def test_hud_class_and_quest_number_are_preserved(self):
+        self.assertEqual(sno.presentation_spellings("ACTOR", "CONSOLE_ARCANUM_BAR_REVERSED"),
+                         ["ArcaneBarConsoleReversed"])
+        self.assertEqual(sno.presentation_spellings("ACTOR", "CONSOLE_FAITH_BAR"),
+                         ["WrathBarConsole"])
+        self.assertEqual(sno.progression_spellings("QUEST", "BOUNTY_TURNIN_A3"),
+                         ["X1_AdventureMode_BountyTurnIn_A3"])
+        self.assertEqual(sno.progression_spellings("TREASURECLASS", "BOUNTY_REWARD_BONUS_ACT_3"),
+                         ["X1_BountyRewardBonusA3"])
+        self.assertEqual(sno.progression_spellings("TREASURECLASS", "CATCHUP_BOOST_9"),
+                         ["X1_CatchupDrop09"])
+        self.assertEqual(sno.progression_spellings("TREASURECLASS", "CATCHUP_BOOST_17"), [])
+
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):
             sno.read_slots("GLOBALSNO_MISSING = 1,\nNUM_GLOBAL_SNOS = 2")
