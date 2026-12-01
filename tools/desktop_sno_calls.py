@@ -1197,6 +1197,37 @@ def exclusion(symbol):
         return "PC store observer; this offline profile has no store view"
     if re.fullmatch(r"OBSERVER_WHATSNEW_(?:SMALL|MEDIUM_01|MEDIUM_02|BIG|NIGHTMARE|GHOST)_PET", symbol):
         return "PC What's New observer; keep the console pet observer"
+    # Developer graphics tests and editor-only views have no assets in the
+    # offline play profile. Preserve the marker worlds compared in live code.
+    diagnostics = {
+        "LIGHTMAP_MIPMAP_DEBUG_SHADER", "SCENE_DEBUG_SHADOWABLE_SHADER",
+        "SUBOBJECT_DEBUG_PROJECTED_LAYER_SHADER", "SUBOBJECT_DEBUG_DEPTH_PMA_SHADER",
+        "MINIMAP_DEBUG_SHADERMAP", "GB_HELPCODES", "OBSERVER_EDITMODE_DEFAULT",
+        "LEVEL_AREA_SCENE_EDIT_TOOL", "WORLD_SCENE_EDIT_TOOL", "SCENE_MARKERSET_TOOL",
+        "WORLD_LIGHTMAPPER_PLACEHOLDER", "WORLD_FLATWORLD_SETDUNGEONS",
+        "HOLODECK_LIGHT", "HOLODECK_TEXTURE", "HOLODECK_SHADER", "HOLODECK_PARTICLE_HARDPOINT",
+    }
+    if (symbol in diagnostics or symbol.startswith(("SHADER_DEBUG_", "LIGHT_DEBUG_"))
+            or symbol == "TEXTURE_DEBUG_RACTOR_BATCHES"):
+        return "developer-only render or editor diagnostic in the offline play profile"
+    if re.fullmatch(r"SCRIPT_(?:AXEWEBSITEDATA|FORCED_ASSET_REFERENCES|MONSTERPLACEMENTTEST|"
+                    r"MONSTERSCREENSHOT|(?:WORLD|OPENWORLD|PERF|QUICK_PERF|SKILLS|MONSTER|"
+                    r"PERFSKILLS|NETWORKING)TEST(?:BETA)?)", symbol):
+        return "developer test script, not a campaign or Adventure Mode script"
+    # UIConsoleGameSettings does not select retail arena match types (2–5);
+    # brawling and its shared PvP cues are separate. Exclude only these legacy
+    # score/announcer cues, not every slot with PVP in its name.
+    if re.fullmatch(r"SOUND_(?:UI_PVP_ROUND_(?:BEGINS|ENDS)|PVP_(?:ENTERGAME|TIEGAME|"
+                    r"REALGAMESTARTS|(?:START|END)_COUNTDOWN|LOCALPLAYER_(?:ISKILLED|KILLSANOTHER|"
+                    r"ASSIST|RESPAWNS|WINS|LOSES)|CALLOUT_(?:ACE|AVENGER|FIRSTKILL|KILLEVENT|"
+                    r"KILLSTREAK|MULTIPLE_KILLS|SAVIOR|SURVIVOR)))", symbol):
+        return "legacy arena match announcer, not console brawling"
+    if re.fullmatch(r"SOUND_(?:PLATINUM_(?:AWARD|INCREASE|(?:COUNTER|TOAST)_(?:OPEN|CLOSE))|"
+                    r"STORE_PURCHASE_SUCCESS)|STRINGLIST_PLATINUM_GENERAL", symbol):
+        return "free-to-play platinum/store feature, off in the offline profile"
+    # These named enum positions have no runtime consumers or registrations.
+    if re.fullmatch(r"ACTOR_CINEMATIC_MODEL_(?:[1-4]|FINAL)|STRINGLIST_BUTTONS|WORLD_PVPARENA_2", symbol):
+        return "reserved slot with no registration in the console code"
     return None
 
 

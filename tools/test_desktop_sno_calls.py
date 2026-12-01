@@ -98,13 +98,18 @@ class DirectoryTests(unittest.TestCase):
         for pc_slot in ("PARTICLE_CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B",
                         "STRINGLIST_LOADSCREEN_TIPS_X1_MAX_LEVEL",
                         "TEXTURE_DEFAULT_CLASSIC_LARGE_CURSOR",
-                        "OBSERVER_STORE_GRID_TALL_HERO", "OBSERVER_WHATSNEW_SMALL_PET"):
+                        "OBSERVER_STORE_GRID_TALL_HERO", "OBSERVER_WHATSNEW_SMALL_PET",
+                        "SOUND_PVP_CALLOUT_KILLSTREAK", "SHADER_DEBUG_ENVMAP",
+                        "SCRIPT_PERFTESTBETA", "STRINGLIST_PLATINUM_GENERAL",
+                        "ACTOR_CINEMATIC_MODEL_FINAL"):
             with self.subTest(pc_slot=pc_slot):
                 self.assertIsNotNone(sno.exclusion(pc_slot))
         for keep in ("PARTICLE_CHALLENGE_RIFT_ORB_PICKUP_UI_FX_B_CONSOLE",
                      "STRINGLIST_LOADSCREEN_TIPS_CONSOLE_MAX_LEVEL",
                      "STRINGLIST_LOADSCREEN_TIPS_PVP", "OBSERVER_WHATSNEW_PET",
-                     "TEXTURE_WAYPOINT_CURSOR", "POWERS_PVP_ROUNDEND_BUFF"):
+                     "TEXTURE_WAYPOINT_CURSOR", "POWERS_PVP_ROUNDEND_BUFF",
+                     "SOUND_PVP_DUEL", "WORLD_MARKERSET_TOOL", "SCRIPT_BOOST",
+                     "ACTOR_HEALTH_GLYPH", "POWERS_DUNGEONFINDER_BUFF"):
             with self.subTest(keep=keep):
                 self.assertIsNone(sno.exclusion(keep))
 
