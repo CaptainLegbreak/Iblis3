@@ -1,0 +1,11 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.CS;
+
+import "Account.proto";
+import "OnlineService.proto";
+
+message Snapshot {
+  optional .D3.Account.SavedDefinition definition = 100;
+  optional .D3.OnlineService.EntityId account_id = 101;
+}

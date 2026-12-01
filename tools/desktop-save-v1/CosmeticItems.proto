@@ -1,0 +1,18 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.CosmeticItems;
+
+import "GameBalance.proto";
+
+message CosmeticItem {
+  optional sint32 gbid = 100 [default = -1];
+  optional uint64 expiration_time = 101;
+}
+
+message CosmeticItems {
+  repeated CosmeticItem cosmetic_items = 100;
+}
+
+message CosmeticItemSavedData {
+  optional .D3.GameBalance.BitPackedGbidArray cosmetic_items = 100;
+}

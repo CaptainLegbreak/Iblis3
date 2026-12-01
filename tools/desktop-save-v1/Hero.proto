@@ -1,0 +1,106 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Hero;
+
+import "AttributeSerializer.proto";
+import "GameBalance.proto";
+import "HeroCommon.proto";
+import "Hireling.proto";
+import "Items.proto";
+import "OnlineService.proto";
+import "Profile.proto";
+
+message Digest {
+  optional uint32 version = 100;
+  optional string hero_name = 101;
+  optional .D3.OnlineService.EntityId hero_id = 102;
+  optional sint32 gbid_class = 103 [default = -1];
+  optional sint32 level = 104;
+  optional sint32 deprecated_alt_level = 105;
+  optional uint32 player_flags = 106;
+  optional uint32 player_flags2 = 107;
+  optional uint32 season_created = 108;
+  optional sint32 highest_solo_rift_completed = 109;
+  optional sint32 last_played_act = 110;
+  optional sint32 last_played_quest = 111 [default = -1];
+  optional sint32 last_played_quest_step = 112 [default = -1];
+  optional sint32 highest_unlocked_act = 113;
+  optional sint32 highest_completed_difficulty_deprecated = 114;
+  optional sint32 highest_unlocked_difficulty_deprecated = 115;
+  optional sint32 last_played_difficulty_deprecated = 116;
+  optional uint64 create_time = 117;
+  optional uint64 last_played_time = 118;
+  optional uint32 time_played = 119;
+  optional sint32 pvp_rank = 120;
+  optional VisualEquipment visual_equipment = 121;
+  repeated QuestHistoryEntry quest_history = 122;
+  optional uint64 delete_time = 123;
+}
+
+message DigestUI {
+  optional sint32 highest_solo_rift_completed = 100;
+  optional sint32 last_played_act = 101;
+  optional sint32 highest_unlocked_act = 102;
+  optional sint32 last_played_quest = 103 [default = -1];
+  optional sint32 last_played_quest_step = 104 [default = -1];
+  optional uint32 time_played = 105;
+  optional sint32 highest_completed_difficulty_deprecated = 106;
+  optional sint32 highest_unlocked_difficulty_deprecated = 107;
+  optional sint32 last_played_difficulty_deprecated = 108;
+}
+
+message DigestList {
+  repeated Digest digests = 100;
+}
+
+message ConsoleRandomVendorSeed {
+  optional sint32 item_slot_key = 100;
+  optional uint32 random_item_carry = 101;
+  optional uint32 random_item_seed = 102;
+}
+
+message ConsoleRandomVendorSeedList {
+  repeated ConsoleRandomVendorSeed console_random_vendor_seed = 100;
+}
+
+message ConsoleData {
+  optional .D3.Profile.HeroProfile hero_profile = 100;
+  optional string killer_name = 101;
+  optional sint32 last_played_handicap = 102;
+  optional sint32 last_played_adventure_mode_act = 103;
+  optional ConsoleRandomVendorSeedList random_item_vendor_seed_list = 104;
+}
+
+message SavedData {
+  optional uint32 time_played = 100;
+  optional uint32 event_flags = 101;
+  optional uint64 activated_waypoints = 102;
+  repeated SkillWithRune active_skills = 103;
+  repeated sint32 sno_traits = 104;
+  repeated sint32 gbid_legendary_powers = 105;
+  optional sint32 gbid_potion_button = 106 [default = -1];
+  optional SavedItemLink potion_button_item = 107;
+  repeated uint32 boss_kill_flags = 108;
+  optional .D3.Hireling.SavedData hireling_saved_data = 109;
+  optional .D3.GameBalance.BitPackedGbidArray learned_lore = 110;
+  optional SavePointData_Proto save_point = 111;
+  optional uint64 last_level_time = 112;
+  optional sint32 main_quest_handicap_snapshot = 113 [default = -1];
+  optional uint32 skill_kit_version = 114;
+  optional bytes skill_slot_ever_assigned = 115;
+  optional uint32 skill_version = 116;
+  optional SavedConversations saved_conversations = 117;
+}
+
+message SavedDefinition {
+  optional uint32 version = 100;
+  optional Digest digest = 101;
+  optional SavedData saved_data = 102;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 103;
+  optional .D3.Items.ItemList items = 104;
+  optional EquipmentManagerData equipment_manager_data = 105;
+  optional ConsoleData console_data = 106;
+  repeated SavedQuest saved_quest = 107;
+  repeated QuestRewardHistoryEntry quest_reward_history = 108;
+  optional uint64 accepted_license_bits = 109;
+}

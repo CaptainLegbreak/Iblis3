@@ -1,0 +1,57 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Console;
+
+import "Account.proto";
+import "Hero.proto";
+import "HeroCommon.proto";
+import "OnlineService.proto";
+import "Profile.proto";
+
+message HeroInfo {
+  optional string filename = 100;
+  optional .D3.OnlineService.EntityId hero_id = 101;
+  optional string hero_name = 102;
+  optional sint32 gbid_class = 103 [default = -1];
+  optional sint32 level = 104;
+  optional sint32 alt_level = 105;
+  optional uint32 player_flags = 106;
+  optional uint32 player_flags2 = 107;
+  optional uint64 create_time = 108;
+  optional uint64 death_time = 109;
+  optional uint32 season_created = 110;
+  optional uint32 time_played = 111;
+  optional uint64 monsters_killed = 112;
+  optional uint64 elites_killed = 113;
+  optional uint64 gold_collected = 114;
+  optional sint32 last_played_act = 115;
+  optional .D3.Hero.VisualEquipment visual_equipment = 116;
+  optional string killer_name = 117;
+  optional .D3.Profile.KillerInfo killer_info = 118;
+}
+
+message HeroInfoList {
+  repeated HeroInfo heroes = 100;
+}
+
+message Profile {
+  optional .D3.Profile.AccountProfile account_profile = 100;
+  repeated HeroInfo fallen_heroes = 101;
+}
+
+message BalanceUpdateConfig {
+  optional uint32 version = 100;
+  optional uint32 title_version = 101;
+  optional string locale = 102;
+  optional bytes locale_toc = 103;
+  optional bytes toc = 104;
+}
+
+message MigrationData {
+  optional .D3.Account.SavedDefinition account = 100;
+  repeated .D3.Hero.SavedDefinition heroes = 101;
+  optional Profile profile = 102;
+  optional uint32 title_version = 103;
+  optional uint32 export_platform = 104;
+  optional uint64 licenses = 105;
+}

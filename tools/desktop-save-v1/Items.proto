@@ -1,0 +1,116 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Items;
+
+import "GameBalance.proto";
+import "OnlineService.proto";
+
+message RareItemName {
+  optional bool item_name_is_prefix = 100;
+  optional sint32 item_string_list_index = 101;
+  optional sint32 affix_string_list_index = 102;
+  optional sint32 sno_affix_string_list = 103 [default = -1];
+}
+
+message UnlockableRandomAffixProperties {
+  optional sint32 affix = 100;
+  optional sint32 unlock_rank = 101;
+}
+
+message Generator {
+  optional .D3.GameBalance.Handle gb_handle = 100;
+  optional uint32 seed = 101;
+  optional sint32 item_quality_level = 102;
+  optional uint64 stack_size = 103;
+  optional uint32 flags = 104;
+  optional RareItemName rare_item_name = 105;
+  repeated sint32 base_affixes = 106;
+  repeated EmbeddedGenerator contents = 107;
+  repeated UnlockableRandomAffixProperties unlockable_random_affix_properties = 108;
+  repeated uint32 trade_account_id = 109;
+  optional uint32 trade_ticks_left = 110;
+  optional uint64 item_unlock_timestamp = 111;
+  optional sint32 item_binding_level = 112;
+  optional uint32 season_created = 113;
+  optional sint32 legendary_item_level = 114;
+  optional sint32 legendary_base_item_gbid = 115 [default = -1];
+  optional uint32 durability = 116;
+  optional uint32 max_durability = 117;
+  optional uint32 max_durability_original = 118;
+  optional sint32 dye_type = 119;
+  optional sint32 transmog_gbid = 120 [default = -1];
+  optional sint32 jewel_rank = 121;
+  optional sint32 enchanted_affix_count = 122;
+  optional sint32 enchanted_affix_new = 123 [default = -1];
+  optional sint32 enchanted_affix_old = 124 [default = -1];
+  optional uint32 enchanted_affix_seed = 125;
+  optional sint32 cube_enchanted_gem_type = 126;
+  optional sint32 cube_enchanted_gem_rank = 127;
+  optional bool console_promo_item = 128;
+  optional sint32 console_max_level = 129;
+  optional bool hardcore = 130;
+}
+
+message EmbeddedGenerator {
+  optional .D3.OnlineService.ItemId id = 100;
+  optional Generator generator = 101;
+}
+
+message FriendGiftInfo {
+  optional uint64 id_friend_recipient = 100;
+  optional string recipient_name = 101;
+}
+
+message SavedItem {
+  optional Generator generator = 100;
+  optional .D3.OnlineService.ItemId id = 101;
+  optional .D3.OnlineService.EntityId owner_entity_id = 102;
+  optional .D3.OnlineService.ItemId socket_id = 103;
+  optional sint32 hireling_class = 104;
+  optional sint32 item_slot = 105;
+  optional sint32 square_index = 106;
+  optional uint32 used_socket_count = 107;
+  optional FriendGiftInfo friend_gift_info = 108;
+}
+
+message ItemList {
+  repeated SavedItem items = 100;
+}
+
+message GeneratorList {
+  repeated Generator generators = 100;
+}
+
+message CurrencyData {
+  optional uint32 id = 100;
+  optional uint64 count = 101;
+  optional uint32 data_persist_flags = 102;
+  optional sint32 gbid_deprecated = 103 [default = -1];
+}
+
+message CurrencySavedData {
+  repeated CurrencyData currency = 100;
+}
+
+message MailAttachments {
+  optional ItemList items = 100;
+}
+
+message Mail {
+  optional uint64 mail_id = 100;
+  optional .D3.OnlineService.EntityId account_from = 101;
+  optional .D3.OnlineService.EntityId account_to = 102;
+  optional uint64 send_time = 103;
+  optional uint64 expire_at = 104;
+  optional string title = 105;
+  optional string body = 106;
+  optional uint32 flags = 107;
+  optional uint32 partition_id = 108;
+  optional uint32 season_created = 109;
+  optional sint32 status = 110;
+  optional MailAttachments attachments = 111;
+}
+
+message Mails {
+  repeated Mail mails = 100;
+}

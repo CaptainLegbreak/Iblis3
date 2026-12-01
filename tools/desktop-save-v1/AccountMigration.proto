@@ -1,0 +1,144 @@
+// Desktop save v1: migration call interfaces, authored from the C++ callers.
+// These transient message types do not encode or import legacy console saves.
+syntax = "proto2";
+package D3.AccountMigration;
+
+import "Account.proto";
+import "AttributeSerializer.proto";
+import "CS.proto";
+import "Hero.proto";
+import "HeroCommon.proto";
+import "ItemCrafting.proto";
+import "OnlineService.proto";
+import "Profile.proto";
+
+message AccountReadData_107 {
+  optional uint32 version = 100;
+  optional uint32 flags = 101;
+  optional uint64 deprecated_accepted_license_bits = 102;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 103;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes_hardcore = 104;
+  optional .D3.ItemCrafting.CrafterSavedData deprecated_crafter_normal_data = 105;
+  optional .D3.ItemCrafting.CrafterSavedData deprecated_crafter_hardcore_data = 106;
+  optional .D3.OnlineService.ItemId deprecated_gold_id_normal = 107;
+  optional .D3.OnlineService.ItemId deprecated_gold_id_hardcore = 108;
+}
+
+message HeroReadData_107 {
+  optional .D3.OnlineService.EntityId hero_id = 100;
+  optional sint32 level = 101;
+  optional sint32 alt_level = 102;
+  optional uint32 player_flags = 103;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 104;
+  optional .D3.Hero.DigestUI digest_ui = 105;
+  repeated .D3.Hero.QuestHistoryEntry quest_history = 106;
+  optional bool deleted = 107;
+}
+
+message FallenHeroReadData_107 {
+  optional sint32 alt_level = 100;
+}
+
+message ReadData_107 {
+  optional AccountReadData_107 account_data = 100;
+  repeated HeroReadData_107 heroes_data = 101;
+  repeated FallenHeroReadData_107 fallen_heroes_data = 102;
+}
+
+message AccountWriteData_108 {
+  optional uint32 version = 100;
+  optional uint32 flags = 101;
+  repeated .D3.Account.AccountPartition partitions = 102;
+}
+
+message HeroWriteData_108 {
+  optional .D3.OnlineService.EntityId hero_id = 100;
+  optional .D3.Hero.DigestUI digest_ui = 101;
+  repeated .D3.Hero.QuestHistoryEntry quest_history = 102;
+}
+
+message AccountProfileSeason0WriteData_108 {
+  optional uint32 normal_alt_level = 100;
+  optional uint64 normal_alt_exp = 101;
+  optional uint32 hardcore_alt_level = 102;
+  optional uint64 hardcore_alt_exp = 103;
+  optional sint32 highest_hero_level = 104;
+}
+
+message WriteData_108 {
+  optional AccountWriteData_108 account_data = 100;
+  repeated HeroWriteData_108 heroes_data = 101;
+  optional AccountProfileSeason0WriteData_108 account_profile_data = 102;
+}
+
+message AccountReadData_108 {
+  optional uint32 version = 100;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 101;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes_hardcore = 102;
+  optional bytes deprecated_stash_icons_normal = 103;
+  optional bytes deprecated_stash_icons_hardcore = 104;
+  optional .D3.AttributeSerializer.SavedAttributes partition_0_saved_attributes = 105;
+  optional .D3.AttributeSerializer.SavedAttributes partition_1_saved_attributes = 106;
+}
+
+message HeroReadData_108 {
+  optional .D3.OnlineService.EntityId hero_id = 100;
+  optional string hero_name = 101;
+  optional sint32 gbid_class = 102 [default = -1];
+  optional sint32 level = 103;
+  optional uint32 player_flags = 104;
+  optional .D3.Hero.VisualEquipment visual_equipment = 105;
+}
+
+message ReadData_108 {
+  optional AccountReadData_108 account_data = 100;
+  repeated HeroReadData_108 heroes_data = 101;
+}
+
+message AccountWriteData_109 {
+  optional uint32 version = 100;
+  optional .D3.AttributeSerializer.SavedAttributes partition_0_saved_attributes = 101;
+  optional .D3.AttributeSerializer.SavedAttributes partition_1_saved_attributes = 102;
+  optional bytes partition_0_stash_icons = 103;
+  optional bytes partition_1_stash_icons = 104;
+}
+
+message WriteData_109 {
+  optional AccountWriteData_109 account_data = 100;
+  repeated .D3.Profile.HeroMiniProfile minis = 101;
+}
+
+message AccountReadData_109 {
+  optional uint32 version = 100;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 101;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes_hardcore = 102;
+}
+
+message ReadData_109 {
+  optional AccountReadData_109 account_data = 100;
+}
+
+message AccountWriteData_110 {
+  optional uint32 version = 100;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes = 101;
+  optional .D3.AttributeSerializer.SavedAttributes saved_attributes_hardcore = 102;
+}
+
+message WriteData_110 {
+  optional AccountWriteData_110 account_data = 100;
+}
+
+message AccountData_114_115 {
+  optional .D3.CS.Snapshot snapshot = 100;
+}
+
+message ReadData_114 {
+  optional AccountData_114_115 account_data = 100;
+  // AccountMigration only assigns the whole list; no caller reads an entry.
+  repeated bytes hero_settings_data = 101;
+}
+
+message WriteData_115 {
+  optional AccountData_114_115 account_data = 100;
+  repeated bytes hero_settings_data = 101;
+}

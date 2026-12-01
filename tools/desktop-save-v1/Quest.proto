@@ -1,0 +1,26 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Quests;
+
+import "Items.proto";
+
+message QuestReward {
+  optional uint64 xp_granted = 100;
+  optional uint64 bonus_xp_granted = 101;
+  optional sint32 gold_granted = 102;
+  optional sint32 sno_quest = 103 [default = -1];
+  optional .D3.Items.Generator item = 104;
+  repeated .D3.Items.Generator items = 105;
+}
+
+message QuestStepComplete {
+  optional QuestReward reward = 100;
+  optional bool is_quest_complete = 101;
+  optional bool was_reward_autoequipped = 102;
+}
+
+message QuestTieredRiftComplete {
+  optional QuestReward reward = 100;
+  optional bool is_finished_in_time = 101;
+  optional sint32 rift_depth = 102;
+}

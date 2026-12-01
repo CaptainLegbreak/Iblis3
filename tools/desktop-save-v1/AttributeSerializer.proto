@@ -1,0 +1,15 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.AttributeSerializer;
+
+import "GameBalance.proto";
+
+message SavedAttributes {
+  repeated SavedAttribute attributes = 100;
+  optional .D3.GameBalance.Handle gb_handle = 101;
+}
+
+message SavedAttribute {
+  optional sint32 key = 100;
+  optional sint32 value = 101;
+}

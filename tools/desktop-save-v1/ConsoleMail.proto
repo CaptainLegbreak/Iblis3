@@ -1,0 +1,30 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Console;
+
+import "Account.proto";
+import "Items.proto";
+
+message GiftMail {
+  optional sint32 item_quality_level = 100;
+}
+
+message ItemMail {
+  optional .D3.Items.Generator item_generator = 100;
+}
+
+message AvengerMail {
+  optional sint32 affix_bucket = 100;
+  optional uint64 sent_from = 101;
+  repeated .D3.Account.AvengerVictim victims = 102;
+}
+
+message MailItem {
+  optional AvengerMail avenger_mail = 100;
+  optional GiftMail gift_mail = 101;
+  optional ItemMail item_mail = 102;
+  optional uint64 gold_amount = 103;
+  optional uint32 crafting_material_amount = 104;
+  optional sint32 crafting_material_type = 105;
+  optional bool hardcore = 106;
+}

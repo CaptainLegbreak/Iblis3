@@ -1,0 +1,116 @@
+// Desktop save v1: authored from the C++ callers, not a console wire format.
+syntax = "proto2";
+package D3.Leaderboard;
+
+import "Account.proto";
+import "Hero.proto";
+import "HeroCommon.proto";
+import "Items.proto";
+import "OnlineService.proto";
+import "Profile.proto";
+
+message HeroEquippedItem {
+  optional .D3.Items.Generator generator = 100;
+  optional sint32 dye_type = 101;
+  optional sint32 item_effect_type = 102;
+  optional sint32 effect_level = 103;
+  optional sint32 item_visual_gbid = 104;
+  optional sint32 visual_inventory_slot = 105;
+  optional bool is_potion = 106;
+}
+
+message HeroCosmeticItem {
+  optional sint32 gbid = 100;
+  optional sint32 cosmetic_visual_inventory_slot = 101;
+}
+
+message HeroSnapshot {
+  optional .D3.OnlineService.EntityId hero_id = 100;
+  optional .D3.Profile.SkillsWithRunes active_skills = 101;
+  optional .D3.Profile.PassiveSkills active_traits = 102;
+  optional .D3.Profile.ParagonPointAllocations paragon_allocation = 103;
+  repeated HeroEquippedItem equipped_items = 104;
+  repeated HeroCosmeticItem cosmetic_items = 105;
+  repeated sint32 gbid_legendary_powers = 106;
+}
+
+message Member {
+  optional uint64 account_id = 100;
+  optional HeroSnapshot hero_snapshot = 101;
+  optional string battle_tag = 102;
+  optional string hero_name = 103;
+  optional uint64 clan_id = 104;
+  optional sint32 hero_alt_level = 105;
+  optional uint32 hero_flags = 106;
+  optional sint32 hero_gbid_class = 107;
+  optional sint32 hero_level = 108;
+  optional uint32 hero_season_created = 109;
+  optional .D3.Hero.VisualEquipment hero_visual_equipment = 110;
+}
+
+message Metadata {
+  repeated Member team_member = 100;
+  optional uint32 level_seed = 101;
+  optional bool cheated = 102;
+}
+
+message CompressedMetadata {
+  optional bytes compressed_data = 100;
+  optional uint32 uncompressed_size = 101;
+}
+
+message PostScore {
+  optional uint64 category_id = 100;
+  optional Metadata metadata = 101;
+  optional uint32 partition_id = 102;
+  optional uint32 scope_id = 103;
+  optional uint64 score = 104;
+  optional uint64 timestamp = 105;
+  optional uint64 game_account_id = 106;
+}
+
+message CompressedPostScore {
+  optional bytes data = 100;
+}
+
+message Score {
+  optional Metadata metadata = 100;
+  optional uint64 game_account_id = 101;
+  optional uint64 leaderboard_id = 102;
+  optional uint32 scope_id = 103;
+  optional uint64 score = 104;
+  optional sint32 score_band = 105;
+  optional uint64 timestamp = 106;
+}
+
+message RiftFloor {
+  optional sint32 sno_world = 100;
+  optional uint32 population_hash = 101;
+}
+
+message RiftPylon {
+  optional float position_x = 100;
+  optional float position_y = 101;
+  optional sint32 sno_pylon = 102;
+  optional sint32 rift_floor = 103;
+}
+
+message RiftSnapshot {
+  repeated RiftFloor floors = 100;
+  repeated RiftPylon pylons = 101;
+  optional uint32 rift_seed = 102;
+  optional sint32 rift_tier = 103;
+  optional sint32 sno_boss = 104;
+  optional sint32 sno_dungeon_finder = 105;
+  optional sint32 completion_milliseconds = 106;
+  optional sint32 deprecated_completion_seconds = 107;
+}
+
+message WeeklyChallengeData {
+  optional .D3.Account.SavedDefinition account_snapshot = 100;
+  optional .D3.Hero.SavedDefinition hero_snapshot = 101;
+  optional RiftSnapshot rift_snapshot = 102;
+}
+
+message Slot {
+}
