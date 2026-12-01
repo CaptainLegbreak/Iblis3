@@ -20,6 +20,38 @@ a real home-directory path into the repository.
 - Tests are plain `unittest`: `cd tools && python3 -m unittest test_bootstrap_game_data`
   (and `test_game_generation`, `test_global_sno_map`, `test_bootstrap_protobuf`).
 
+## Experimental desktop v1 bootstrap (without Switch inputs)
+
+Use a dedicated 2.7.7 decomp worktree. This path intentionally does **not** use a Switch
+NSO/ELF, RomFS or extracted bindings, even for an intermediate step. Its input is a private
+directory of already-accessible PS4 2.7.7 metadata. NSD3Recomp's
+`tools/stage_desktop_metadata.py` can stage unprotected CPK metadata and rejects protected
+chunks; alternatively supply metadata that is already readable. Do not configure the game
+to read a protected raw archive to bypass that check.
+
+- Keep the staging directory outside tracked source. It can contain `CoreTOC.dat`,
+  `UI/GameHUDPC.ui`, the console achievement `.achu` and applicable
+  `GameBalance/*.gam` files. A base-version CoreTOC or a names-only catalog is suitable
+  for preview, not as a substitute for the 2.7.7 CoreTOC.
+- Preview a component in an empty ignored folder, without touching the generated source paths:
+  `python3 tools/bootstrap_game_data.py --no-switch /path/to/staged-metadata --desktop-component small --desktop-preview build/desktop-small`.
+  Options include `tables`, `sno`, `lua`, `attributes`, and `protobuf`; the last
+  takes `--protoc /path/to/protoc-2.6.0`.
+- Full generation is `python3 tools/bootstrap_game_data.py --no-switch /path/to/staged-metadata --protoc /path/to/protoc-2.6.0`.
+  This remains experimental. It fails if required input or coverage is missing, and only
+  stamps the ignored desktop v1 manifest after the full include and binding inventory
+  has been generated. Never substitute Switch-derived files to get through the gate.
+- To configure a fresh Recomp test build, use `-DD3_NO_SWITCH=ON -DD3_SIZE_HINTS=`,
+  point `D3_DECOMP_DIR` at this worktree, and select a separate, verified compatible PS4
+  runtime asset tree. The metadata directory is not a runtime asset tree.
+- Treat desktop v1 saves as isolated. Do not import Switch, PS4, or old Recomp saves.
+  Use a new save directory. Changing attribute IDs, scopes or protobuf field tags or
+  wire types after v1 is accepted would break existing desktop saves.
+- For a Switch oracle test use a separate scratch directory; neither the oracle nor its
+  generated output is an input to this bootstrap. Use the existing Switch bootstrap
+  in a separate checkout for the stock profile. Never commit game data, generated
+  includes/bindings, descriptors, keys, SDK files or machine-specific paths.
+
 ## 1. Extract the 2.7.7 update with hactool
 
 You need [hactool](https://github.com/SciresM/hactool) (on Windows, build it with MinGW),

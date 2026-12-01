@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 
 COMPONENTS = ("small", "tables", "sno", "lua", "attributes", "protobuf")
 MARKER = ".desktop-v1"
+# These legacy descriptors have no tracked caller or import in desktop v1.
+RETIRED_PROTO_FAMILIES = frozenset({"Guild", "PartyMessage", "Settings"})
 
 
 class Assets:
@@ -55,7 +57,7 @@ def _component_outputs(root, assets, component, protoc, preview):
         result = generate(root, assets.read("UI/GameHUDPC.ui"))
     elif component == "tables":
         from desktop_game_tables import generate
-        result = generate(root, assets)
+        result = generate(root, assets, allow_partial=preview)
     elif component == "sno":
         import desktop_sno_calls
         if "coretoc.dat" not in assets.names() and preview:
@@ -65,7 +67,7 @@ def _component_outputs(root, assets, component, protoc, preview):
             result = {"sno_calls.inc": desktop_sno_calls.generate(root, assets.read("CoreTOC.dat"), allow_partial=preview)}
     elif component == "lua":
         from desktop_lua_tables import generate
-        result = generate(root)
+        result = generate(root, allow_partial=preview)
     elif component == "attributes":
         from desktop_save import attribute_includes
         result = attribute_includes(root)
@@ -91,7 +93,7 @@ def _component_outputs(root, assets, component, protoc, preview):
 def _require_complete(root, outputs):
     expected = json.loads((root / "config/local_game_data.json").read_text())
     includes = {include_dir(root) / name for name in expected["includes"] if name != "issuer_mapping.inc"}
-    bindings = {binding_dir(root) / (name + ext) for name in expected["descriptors"]
+    bindings = {binding_dir(root) / (name + ext) for name in expected["descriptors"].keys() - RETIRED_PROTO_FAMILIES
                 for ext in (".pb.cc", ".pb.h")}
     missing = (includes | bindings) - outputs.keys()
     extra = outputs.keys() - (includes | bindings)
