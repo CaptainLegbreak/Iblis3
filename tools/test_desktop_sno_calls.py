@@ -103,6 +103,22 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(sno.presentation_spellings("SOUND", "CONSOLE_GAMESETTINGS_DIFFICULTY_CONFIRM"),
                          ["X1_UI_Console_GameSettings_ChooseDIFFICULTY"])
 
+    def test_nephalem_glory_distinguishes_the_two_globe_powers(self):
+        groups = {1: "POWER_SNO", 2: "ACTOR_SNO"}
+        catalog = sno.Catalog([
+            (1, "Console_PowerGlobe"), (1, "Console_PowerGlobe_v2_x1"),
+            (2, "Console_PowerGlobe_v2_x1"),
+        ], groups)
+        for key, name in [
+            ("POWERS_NEPHALEM_GLORY", "Console_PowerGlobe"),
+            ("POWERS_NEPHALEM_GLORY_X1", "Console_PowerGlobe_v2_x1"),
+        ]:
+            group, spellings = sno.group_and_spellings(key, groups)
+            self.assertEqual(group, "POWER_SNO")
+            self.assertEqual(catalog.match(group, spellings)[0], name)
+        missing_power = sno.Catalog([(2, "Console_PowerGlobe_v2_x1")], groups)
+        self.assertIsNone(missing_power.match("POWER_SNO", ["Console_PowerGlobe_v2_x1"])[0])
+
     def test_hud_class_and_quest_number_are_preserved(self):
         self.assertEqual(sno.presentation_spellings("ACTOR", "CONSOLE_ARCANUM_BAR_REVERSED"),
                          ["ArcaneBarConsoleReversed"])

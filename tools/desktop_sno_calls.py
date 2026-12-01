@@ -180,6 +180,10 @@ ROLE_ALIASES = {
     "OBSERVER_CONSOLE_RETRO": ("OBSERVER", "ConsoleObserverRetro"),
     "CONSOLE_EVADE": ("POWER", "Console_Prototype_Evade"),
     "CONSOLE_WARP": ("POWER", "Console_Teleport"),
+    # The PS4 normal and X1 globe actors each name their own power in
+    # TAG_ACTOR_POWERUP_POWER. Power_ItemUse checks the X1 buff separately.
+    "POWERS_NEPHALEM_GLORY": ("POWER", "Console_PowerGlobe"),
+    "POWERS_NEPHALEM_GLORY_X1": ("POWER", "Console_PowerGlobe_v2_x1"),
     # Client StringListFetch callers use decorated H2OLayout: and Errors:
     # labels for the same UI and game-error families as these global slots.
     "STRINGLIST_UILAYOUT": ("STRINGLIST", "H2OLayout"),
