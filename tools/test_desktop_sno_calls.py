@@ -135,11 +135,13 @@ class DirectoryTests(unittest.TestCase):
     def test_party_badges_same_basename_remain_typed(self):
         groups = {1: "EFFECTGROUP_SNO", 2: "TEXTURE_SNO", 3: "SHADER_SNO", 4: "SHADERMAP_SNO"}
         badges = sno.Catalog([(1, "Console_Player2Indicator"), (1, "Console_PlayerIndicator_P2"),
-                              (2, "Console_PlayerIndicator_P2"), (1, "Console_TargetLock_P3")], groups)
+                              (1, "Console_PlayerIndicator_P2_2"), (2, "Console_PlayerIndicator_P2_2"),
+                              (1, "Console_TargetLock_P3")], groups)
         for key, group, name in [
-            ("EFFECTGROUP_PLAYER_2", "EFFECTGROUP_SNO", "Console_Player2Indicator"),
-            ("EFFECTGROUP_PLAYER_2_NUM", "EFFECTGROUP_SNO", "Console_PlayerIndicator_P2"),
-            ("EFFECTGROUP_PLAYER_2_NUM_TEXT", "TEXTURE_SNO", "Console_PlayerIndicator_P2"),
+            ("EFFECT_GROUP_INDICATOR_PLAYER2", "EFFECTGROUP_SNO", "Console_Player2Indicator"),
+            ("EFFECTGROUP_PLAYER_2", "EFFECTGROUP_SNO", "Console_PlayerIndicator_P2"),
+            ("EFFECTGROUP_PLAYER_2_NUM", "EFFECTGROUP_SNO", "Console_PlayerIndicator_P2_2"),
+            ("EFFECTGROUP_PLAYER_2_NUM_TEXT", "TEXTURE_SNO", "Console_PlayerIndicator_P2_2"),
             ("EFFECTGROUP_PLAYER_1_NUM_TEXT", "TEXTURE_SNO", None),
             ("EFFECT_GROUP_TARGET_LOCKED_P3", "EFFECTGROUP_SNO", "Console_TargetLock_P3"),
         ]:
@@ -183,6 +185,18 @@ class DirectoryTests(unittest.TestCase):
         self.assertIsNone(sno.Catalog([(1, "ItemFlippy_Set_Med_Primal")], groups).match(group, probes, True)[0])
         self.assertEqual(sno.Catalog([(1, "ItemFlippy_Set_Med")], groups).match(group, probes, True)[0],
                          "ItemFlippy_Set_Med")
+
+    def test_pickup_effects_select_the_matching_rift_and_phase(self):
+        for key, name in [
+            ("NORMAL_LOOT_RUN_ORB_PICKUP", "p1_Rifts_Orb_Pickup"),
+            ("TIERED_LOOT_RUN_ORB_PICKUP_ATTRACTOR", "p1_Tiered_Rifts_Orb_Attract"),
+            ("CHALLENGE_RIFT_ORB_PICKUP", "Challenge_Rifts_Orb_Pickup"),
+        ]:
+            self.assertEqual(sno.presentation_spellings("EFFECTGROUP", key), [name])
+            self.assertEqual(sno.presentation_spellings("PARTICLE", key), [])
+        groups = {1: "ACTOR_SNO", 29: "POWER_SNO"}
+        self.assertEqual(sno.group_and_spellings("POWERS_BRICKHOUSE_EXPLOSION", groups),
+                         ("ACTOR_SNO", ["Brickhouse_SmashDoor"]))
 
     def test_dense_slot_numbers_and_literals(self):
         with self.assertRaises(ValueError):

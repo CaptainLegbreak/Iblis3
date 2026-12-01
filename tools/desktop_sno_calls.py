@@ -257,6 +257,12 @@ ROLE_ALIASES = {
     "POSTFX_FSAA_FXAA_AMD_SHADER": ("SHADER", "postfx fsaa amd fxaa"),
     "POSTFX_VSM_CONSOLE_PPC_SHADER": ("SHADER", "vsm filter_con_ppc"),
     "HORADRIC_CACHE_BONUS": ("ACTOR", "HoradricCacheBonusAct"),
+    # Despite the POWERS prefix, SpellEffect supplies this as snoExplosionActor
+    # to PowerAPI_DoExplosion while destroying a door.
+    "POWERS_BRICKHOUSE_EXPLOSION": ("ACTOR", "Brickhouse_SmashDoor"),
+    # Both Hooded Nightmare slots are effects, not the same-named power.
+    "HOODEDNIGHTMARE_LIGHNING_IMPACT": ("EFFECTGROUP", "HoodedNightmare_LightningAtk_Impact"),
+    "HOODEDNIGHTMARE_CURSES": ("EFFECTGROUP", "HoodedNightmare_Curse_Cast_Bolt"),
     "SEASON_CACHE": ("ACTOR", "SeasonCache"),
     "HORADRIC_CACHE_GREATER": ("ACTOR", "GreaterHoradricCache"),
     "CHALLENGE_RIFTS_REWARD_TREASURE_CLASS": ("TREASURECLASS", "ChallengeRiftRewardBag"),
@@ -579,7 +585,7 @@ PRESENTATION_ROLE_NAMES = {
         "DERVISH_WHIRLWIND": "DuneDervish_Whirlwind",
         "TIERED_LOOT_RUN_ORB_FLIPPY_IN_AIR": "p1_Tiered_Rifts_Orb_FlippyInAir",
         "CHALLENGE_RIFT_ORB_FLIPPY_IN_AIR": "Challenge_Rifts_Orb_B_FlippyInAir",
-        "CHALLENGE_RIFT_ORB_PICKUP_ATTRACTOR": "Challenge_Rifts_Orb_Attract",
+        "PICKUP_GOLD": "G_Gold_Pickup",
         "BLIND": "Actor_IsBlinded",
         "FEARED": "Actor_IsFeared",
         "GHOST_WALLWALK": "Actor_IsWallWalking",
@@ -655,9 +661,17 @@ def presentation_spellings(group, role):
             failure = "_Fail" if gem[1] else ""
             return [f"X1_Tiered_Rifts_Gem_UI_Upgrade{failure}_FX_{gem[2]}"]
     if group == "EFFECTGROUP":
+        if orb := re.fullmatch(r"(NORMAL_LOOT_RUN|TIERED_LOOT_RUN|CHALLENGE_RIFT)_ORB_PICKUP(_ATTRACTOR)?", role):
+            stem = {"NORMAL_LOOT_RUN": "p1_Rifts", "TIERED_LOOT_RUN": "p1_Tiered_Rifts",
+                    "CHALLENGE_RIFT": "Challenge_Rifts"}[orb[1]]
+            return [f"{stem}_Orb_{'Attract' if orb[2] else 'Pickup'}"]
+        if beam := re.fullmatch(r"INDICATOR_PLAYER([1-4])", role):
+            # The serialized effect points to Console_P{n}Indicator_beam;
+            # UpdatePlayerIdentifier applies it only for a visible locator.
+            return [f"Console_Player{beam[1]}Indicator"]
         if indicator := re.fullmatch(r"PLAYER_([1-4])(_NUM)?", role):
-            return [f"Console_PlayerIndicator_P{indicator[1]}" if indicator[2]
-                    else f"Console_Player{indicator[1]}Indicator"]
+            # UpdatePlayerIndicator adds both distinct overlay effects.
+            return [f"Console_PlayerIndicator_P{indicator[1]}{'_2' if indicator[2] else ''}"]
         if target := re.fullmatch(r"PLAYERTARGET_([1-4])", role):
             return ["Console_PlayerTarget_P" + target[1]]
         if target := re.fullmatch(r"TARGET_LOCKED_P([1-4])", role):
@@ -843,7 +857,7 @@ def group_and_spellings(key, groups):
     if player := re.fullmatch(r"EFFECTGROUP_PLAYER_([1-4])_NUM_TEXT", key):
         # ApplyTextLocale replaces these through gptGroupDefTexture, despite
         # the EFFECTGROUP prefix in the slot enum.
-        return "TEXTURE_SNO", ["Console_PlayerIndicator_P" + player[1]]
+        return "TEXTURE_SNO", ["Console_PlayerIndicator_P" + player[1] + "_2"]
     if world := re.fullmatch(r"UBER_BOSS_WORLD_0([1-3])", key):
         return "WORLD_SNO", ["Uber_BossWorld" + world[1]]
     if vsm := re.fullmatch(r"POSTFX_VSM_(HORIZONTAL|VERTICAL)(_CONSOLE)?_SHADER", key):
