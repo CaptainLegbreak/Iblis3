@@ -154,7 +154,7 @@ is needed. NSD3Recomp itself is written to build for macOS.
 
 | File | Change |
 |---|---|
-| `tools/nso2elf.py` (new) | Pure-Python NSO to ELF converter standing in for `nx2elf`. It decompresses the LZ4 segments, checks their SHA-256, and writes three `PT_LOAD` segments plus `PT_DYNAMIC`/`PT_GNU_EH_FRAME` and the sections the tools look up (`.dynsym`, `.dynstr`, `.rela.dyn`, `.rela.plt`, `.eh_frame_hdr`, ...). Virtual addresses are the same as `nx2elf`'s; the bytes are not. |
+| `tools/nso2elf.py` (new) | Pure-Python NSO to ELF converter standing in for `nx2elf`. It decompresses the LZ4 segments, checks their SHA-256, and writes three `PT_LOAD` segments plus `PT_DYNAMIC`/`PT_GNU_EH_FRAME` and the sections the tools look up (`.dynsym`, `.dynstr`, `.rela.dyn`, `.rela.plt`, `.eh_frame_hdr`, ...). Each defined `.dynsym` symbol is renumbered to the section holding its address, since LLVM's tools refuse the original link's section indices. Virtual addresses are the same as `nx2elf`'s; the bytes are not. |
 | `tools/a64.py` (new) | Minimal AArch64 disassembler printing `llvm-objdump` syntax for the instructions the tools model. Other instructions print their written register so callers forget it. Used when `llvm-objdump` is not installed. |
 | `tools/global_sno_map.py` | `_objdump` falls back to `a64.py`. `lookup_calls` now follows `ldr xN, [xN]` through a GOT slot, so a path read from a pointer variable is recorded as `variable` (its address) rather than lost. |
 | `tools/game_sno_calls.py` | `sno_calls_fresh()` writes every `sLookupSNO` line from the decoded calls with no 2.6.2 template. `pointer_variables()` names variables from `data_symbols.csv`; the one such call is `ACTOR_DEFAULT_EFFECT_WEAPON_MANASTEAL_EFFECTGROUP`. |

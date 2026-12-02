@@ -132,6 +132,19 @@ def convert(nso_bytes):
         elif s[1] == 4:
             s[5] = dynsym_index
 
+    # The symbols' section indices are the original link's, which this file's sections do not
+    # follow; LLVM's tools refuse an index past the last section. Each defined symbol is given
+    # the section holding its address (the four sections above, numbered from 1), as nx2elf
+    # does; undefined and special (SHN_ABS and the like) symbols keep theirs.
+    ranges = [(1, text_va, text_va + len(text)), (2, ro_va, ro_va + len(ro)),
+              (3, data_va, data_va + len(rw)), (4, bss_start, bss_end)]
+    for at in range(symtab + 24, symtab + symsz, 24):
+        shndx, value = struct.unpack_from("<HQ", image, at + 6)
+        if shndx == 0 or shndx >= 0xFF00:
+            continue
+        found = next((n for n, lo, hi in ranges if lo <= value < hi), 0xFFF1)
+        struct.pack_into("<H", image, at + 6, found)
+
     shstr = bytearray(b"\0")
     name_off = {}
     for n in names + [".shstrtab"]:
