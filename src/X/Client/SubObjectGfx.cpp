@@ -292,8 +292,8 @@ extern const WorldDistance cwdPMAMapWidth;
 extern const WorldDistance cwdRippleMapWidth;
 extern const Matrix4x4 cmSceneScaleTweak;
 
-uint32 s_nOcclusionHideVisiblePixelPercent;
-uint32 s_nOcclusionShowVisiblePixelPercent;
+uint32 s_nOcclusionHideVisiblePixelPercent = 6;   // 2.7.7 0x710109d3a8 = 6 (.data)
+uint32 s_nOcclusionShowVisiblePixelPercent = 12;  // 2.7.7 0x710109d3ac = 12 (.data)
 
 const Vector2D cgvecPMAOffset( -10.0f, -10.0f );
 const Vector2D cgvecRippleMapOffset( -10.0f, -10.0f );
