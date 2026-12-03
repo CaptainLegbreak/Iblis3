@@ -3866,7 +3866,7 @@ PacketResult Party::HandleIAmHost(
 
 
 
-#include "../../../Contrib/Contrib/zlib/zlib.h"
+#include "../../../Contrib/Contrib/Zlib/zlib.h"
 #include "../../../Contrib/Contrib/BlizzardProtoBuf/2.6.0/src/src/google/protobuf/message.h"
 #include "../../Sigma/Math/MathGeneral.h"
 namespace Console { namespace Online {

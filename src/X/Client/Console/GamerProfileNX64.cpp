@@ -34,7 +34,7 @@
 #include <stdlib.h>
 #include "../../Sigma/ErrorManager/ErrorManager.h"
 #include "../../Sigma/Math/MathGeneral.h"
-#include "../../Sigma/blzext/fixed_vector.h"
+#include "../../Sigma/BlzExt/fixed_vector.h"
 #include "../../Sigma/Random.h"
 #include "../../Common/Player.h"
 #include "../../Common/Definitions/GameBalanceDefinition.h"

@@ -12,7 +12,7 @@
 #include "../../../Sigma/Memory/SigmaMemory.h"
 #include "../../../Sigma/UnicodeText.h"
 #include "ConsoleIO.h"
-#include "../../Sno/SNOFiles.h"
+#include "../../SNO/SNOFiles.h"
 
 extern int32 unk_71010aba28;  // ConsoleIO.cpp: SNO group being opened, -1 otherwise
 

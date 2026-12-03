@@ -20,7 +20,7 @@
 #include "../../../Server/Achievements/AchievementsEngine/achievements_listener.h"
 #include "../../../Server/Achievements/AchievementsEngine/achievements_progress_data.h"
 #include "../../../Server/Achievements/AchievementsEngine/achievements_update_structs.h"
-#include "../../../Sigma/blzext/fixed_vector.h"
+#include "../../../Sigma/BlzExt/fixed_vector.h"
 
 namespace D3 { namespace Account { class SavedDefinition; } }
 namespace D3 { namespace Achievements { class Snapshot; } }

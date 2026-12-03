@@ -119,7 +119,7 @@ static void sRevealMapAtLocation(const WorldPlace & tPlace, const float flRadius
 // DWARF X/Common/SceneCommon.cpp:243 and Definitions/SceneDefinition.cpp:216.
 static const LPCSTR cszPlayerGuideMarkers[4] = {"Marker_Guide", "Marker_Guide_Combat", "Marker_Guide_CombatElite", "Marker_Guide_TreasureGoblin"};
 CRefString SceneDefinitionGetMinimapName(const SNO);
-#include "../../../Common/Sno/SNOFiles.h"
+#include "../../../Common/SNO/SNOFiles.h"
 // DWARF X/Client/UserInterface/UIUtils.cpp:347; X/Client/Sprite.cpp:2853.
 void ConvertUICToPixelsDoNotSnap(const Vector2D &, Vector2D &);
 void SpriteDrawDeferredMinimapTile(SNO, SNO, const Vector2D *, const RGBAColor &, const RGBAColor &, float, SNO, const Vector2D *, SNO, const Vector2D *);
