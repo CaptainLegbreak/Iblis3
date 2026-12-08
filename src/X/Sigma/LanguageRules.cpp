@@ -584,6 +584,7 @@ static PluralRule sGetPluralRule() {
     case XLOCALE_FRENCH:
     case XLOCALE_KOREAN:
     case XLOCALE_CHINESE_CHINA:
+    case XLOCALE_UNK_19:
     case XLOCALE_CHINESE_TAIWAN:
     case XLOCALE_TURKISH:
     case XLOCALE_JAPANESE:
@@ -1015,6 +1016,7 @@ CRefString LanguageRules::BuildItemName(const CRefString& sPrefix, const CRefStr
         break;
 
     case XLOCALE_CHINESE_CHINA:
+    case XLOCALE_UNK_19:  // ztCN, the Switch's Simplified Chinese (2.7.7); without it the default below ends the game
         fSupportsSpaces = FALSE;
         if (eContext == INC_RARE_ITEM) {
             sAddString(tStringList, sPrefix);
