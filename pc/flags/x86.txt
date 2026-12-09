@@ -1,0 +1,9 @@
+# Starting hypothesis for 99920 x86: as x64, plus frame pointers (leaf helpers keep EBP frames).
+/nologo
+/c
+/O2
+/Ob1
+/Oy-
+/Gy
+/GS-
+/GR-
