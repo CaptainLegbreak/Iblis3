@@ -1,0 +1,14 @@
+RVA_x64,Size_x64,VA_x86,Status,Symbol_msvc,Name,Switch_symbol,Source,Evidence
+0x77c4e0,9,0xafe740,N,?KeyGetAttrib@@YAHUFastAttribKey@@@Z,KeyGetAttrib,_Z12KeyGetAttrib13FastAttribKey,X/Common/Attributes/FastAttribute.cpp,and 0xfff; called from every mapped attribute function
+0x77c530,12,,N,?KeyGetParam@@YAHUFastAttribKey@@@Z,KeyGetParam,_Z11KeyGetParam13FastAttribKey,X/Common/Attributes/FastAttribute.cpp,sar 12 then and 0xfffff (decomp has an unsigned shift: PC source may differ)
+0x77c580,14,0xafe7e0,N,?MakeAttribKey@@YA?AUFastAttribKey@@HH@Z,MakeAttribKey,_Z13MakeAttribKeyii,X/Common/Attributes/FastAttribute.cpp,(param << 12) | attrib through a hidden return pointer
+0x77d6f0,18,0xaff790,N,?sGetAttribDef@@YAPEBUAttribDef@@H@Z,sGetAttribDef,(inlined on Switch),X/Common/Attributes/FastAttribute.cpp,&cgarAttribDefs[a]; 0x40-byte AttribDef as in the decomp
+0x77a8b0,8,,N,?FastAttribAppGlobalsGet@@YAPEAUFastAttribAppGlobals@@XZ,FastAttribAppGlobalsGet,(inlined on Switch),X/Common/Attributes/FastAttribute.cpp,returns the app globals pointer; first field indexed by 0x70-byte FastAttribConstantData
+0x77b0d0,76,,N,?FastAttribGroupIsValid@@YAHH@Z,FastAttribGroupIsValid,_Z22FastAttribGroupIsValidi,X/Common/Attributes/FastAttribute.cpp,id != -1 then ElementTryToGet != NULL
+0x77d270,53,,N,?sFastAttribGroupGet@@YAAEAUFastAttribGroup@@H@Z,sFastAttribGroupGet,(inlined on Switch),X/Common/Attributes/FastAttribute.cpp,tail call to ElementGet with low-16 slot
+0x779480,202,0xafb7e0,N,??0FastAttribIterator@@QEAA@HH@Z,FastAttribIterator::FastAttribIterator,_ZN18FastAttribIteratorC1Eii,X/Common/Attributes/FastAttribute.cpp,called with bWantsClean = FALSE from sUpdateDirtyKeysList
+0x77b690,162,0xafd9f0,N,?FastAttribIterate@@YAHAEAUFastAttribIterator@@@Z,FastAttribIterate,_Z17FastAttribIterateR18FastAttribIterator,X/Common/Attributes/FastAttribute.cpp,actor key iterator advance
+0x779440,59,,N,??0FastAttribDependancyIterator@@QEAA@UFastAttribKey@@@Z,FastAttribDependancyIterator::FastAttribDependancyIterator,(inlined on Switch),X/Common/Attributes/FastAttribute.cpp,listDependsOnMe head from 0x70-byte constant data
+0x77d130,150,0xaff2a0,N,?sFastAttribDependancyIterate@@YAHAEAUFastAttribDependancyIterator@@@Z,sFastAttribDependancyIterate,(inlined on Switch),X/Common/Attributes/FastAttribute.cpp,same-type parameter else PARAM_NONE; iterator layout 0x18
+0x77dfe0,915,,N,?sUpdateDirtyKeysList@@YAXAEAUFastAttribGroup@@UFastAttribKey@@@Z,sUpdateDirtyKeysList,_ZL20sUpdateDirtyKeysListR15FastAttribGroup13FastAttribKey,X/Common/Attributes/FastAttribute.cpp,recursive self call; branch order and range table 0x10A15C0 as in the decomp; four .pdata fragments
+0x77d810,1403,0xaff8a0,N,?sRecalcAttrib@@YAXAEAUFastAttribGroup@@UFastAttribKey@@H@Z,sRecalcAttrib,_ZL13sRecalcAttribR15FastAttribGroup13FastAttribKeyi,X/Common/Attributes/FastAttribute.cpp,error lines 3815 and 3902 identical to the 2.6.2 DWARF; PC adds a non-finite warning ('not a number'/'infinite')

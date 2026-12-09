@@ -1,0 +1,9 @@
+# Starting hypothesis for 99920 x64 (see docs/pc_99920.md, "Compiler evidence").
+# One flag per line; lines starting with # are ignored.
+/nologo
+/c
+/O2
+/Ob1
+/Gy
+/GS-
+/GR-

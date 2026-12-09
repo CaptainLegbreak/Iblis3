@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "version": "2.8.0.99920",
+  "platform": "Windows PC",
+  "version_string": "99920_Win32_2_8_0_RC",
+  "provenance": "Owner's retail install, authenticated against the 99920 CASC install manifest. Hashes only; the executables are never committed.",
+  "inputs": [
+    {
+      "id": "x64",
+      "filename": "x64/Diablo III64.exe",
+      "role": "Primary matching target (x64; layouts agree with the Switch decomp)",
+      "size": 27781248,
+      "sha256": "753d5f79d12b035b7268fdb255b5b2502ec858d149b6ebb62969a6e92dd23cc4",
+      "linker_version": "14.42"
+    },
+    {
+      "id": "x86",
+      "filename": "Diablo III.exe",
+      "role": "Secondary target (32-bit; pointer-sized layouts differ from the decomp)",
+      "size": 26523776,
+      "sha256": "47d2900a2a2d614f2887457070864e794d69cd1807bb0f73fdf9bcf67f6df178",
+      "linker_version": "14.42"
+    }
+  ]
+}
